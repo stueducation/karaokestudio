@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Karaoke Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        'primary-dark': '#4B4ACF'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(93, 92, 222, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(93, 92, 222, 0.6); }
+        }
+        @keyframes pulse-mic {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .bounce-gentle {
+            animation: bounce-gentle 2s infinite;
+        }
+        .glow {
+            animation: glow 2s infinite;
+        }
+        .pulse-mic {
+            animation: pulse-mic 1s infinite;
+        }
+        .lyrics-line {
+            transition: all 0.3s ease;
+        }
+        .current-line {
+            transform: scale(1.1);
+            background: linear-gradient(90deg, #5D5CDE, #8B7CFF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .score-bar {
+            transition: width 0.5s ease;
+        }
+        .pitch-indicator {
+            width: 4px;
+            height: 100%;
+            background: #ff4444;
+            position: absolute;
+            transition: left 0.1s ease;
+        }
+        .target-pitch {
+            width: 4px;
+            height: 100%;
+            background: #44ff44;
+            position: absolute;
+            transition: left 0.3s ease;
+        }
+        .pitch-visualizer {
+            background: linear-gradient(90deg, #ff0000 0%, #ffff00 50%, #00ff00 100%);
+            border-radius: 8px;
+            position: relative;
+            height: 40px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
+    <div class="container mx-auto px-4 py-6 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold mb-2 bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
+                🎤 Karaoke Studio
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400">Sing your heart out!</p>
+        </div>
+
+        <!-- Microphone Permission Screen -->
+        <div id="micPermission" class="text-center space-y-6">
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-8">
+                <div class="text-6xl mb-4">🎤</div>
+                <h2 class="text-2xl font-semibold mb-4">Enable Microphone</h2>
+                <p class="text-gray-600 dark:text-gray-400 mb-6">We need access to your microphone to analyze your singing and provide real-time pitch feedback.</p>
+                <button id="enableMicBtn" class="bg-primary hover:bg-primary-dark text-white px-8 py-3 rounded-full font-semibold transition-all duration-300 glow">
+                    🎤 Enable Microphone
+                </button>
+                <div id="micStatus" class="mt-4 text-sm"></div>
+            </div>
+        </div>
+
+        <!-- Song Selection Screen -->
+        <div id="songSelection" class="hidden space-y-6">
+            <div class="text-center mb-6">
+                <h2 class="text-2xl font-semibold mb-4">Choose Your Song</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Song Cards -->
+                    <div class="song-card bg-gray-50 dark:bg-gray-800 rounded-lg p-6 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 hover:scale-105" data-song="happy-birthday">
+                        <div class="flex items-center space-x-4">
+                            <div class="bg-primary text-white rounded-full w-12 h-12 flex items-center justify-center text-xl">🎂</div>
+                            <div>
+                                <h3 class="font-semibold text-lg">Happy Birthday</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Traditional • Easy</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="song-card bg-gray-50 dark:bg-gray-800 rounded-lg p-6 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 hover:scale-105" data-song="twinkle-star">
+                        <div class="flex items-center space-x-4">
+                            <div class="bg-primary text-white rounded-full w-12 h-12 flex items-center justify-center text-xl">⭐</div>
+                            <div>
+                                <h3 class="font-semibold text-lg">Twinkle Twinkle Little Star</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Children's Song • Easy</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="song-card bg-gray-50 dark:bg-gray-800 rounded-lg p-6 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 hover:scale-105" data-song="amazing-grace">
+                        <div class="flex items-center space-x-4">
+                            <div class="bg-primary text-white rounded-full w-12 h-12 flex items-center justify-center text-xl">🙏</div>
+                            <div>
+                                <h3 class="font-semibold text-lg">Amazing Grace</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Hymn • Medium</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="song-card bg-gray-50 dark:bg-gray-800 rounded-lg p-6 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-300 hover:scale-105" data-song="row-boat">
+                        <div class="flex items-center space-x-4">
+                            <div class="bg-primary text-white rounded-full w-12 h-12 flex items-center justify-center text-xl">🚣</div>
+                            <div>
+                                <h3 class="font-semibold text-lg">Row, Row, Row Your Boat</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Children's Song • Easy</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Karaoke Screen -->
+        <div id="karaokeScreen" class="hidden">
+            <!-- Song Info -->
+            <div class="text-center mb-6">
+                <h2 id="currentSongTitle" class="text-2xl font-bold mb-2"></h2>
+                <div class="flex justify-center items-center space-x-4 text-sm text-gray-600 dark:text-gray-400">
+                    <span id="currentTime">0:00</span>
+                    <div class="bg-gray-300 dark:bg-gray-600 rounded-full h-2 flex-1 max-w-md">
+                        <div id="progressBar" class="bg-primary rounded-full h-2 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="totalTime">0:00</span>
+                </div>
+            </div>
+
+            <!-- Real-time Feedback -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- Score Display -->
+                <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-primary mb-2" id="scoreDisplay">0</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">Score</div>
+                        <div class="mt-2">
+                            <div class="bg-gray-300 dark:bg-gray-600 rounded-full h-3 w-full">
+                                <div id="scoreBar" class="score-bar bg-gradient-to-r from-green-400 to-green-600 rounded-full h-3" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Microphone Level -->
+                <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                    <div class="text-center">
+                        <div class="text-2xl mb-2" id="micIcon">🎤</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">Mic Level</div>
+                        <div class="bg-gray-300 dark:bg-gray-600 rounded-full h-3 w-full">
+                            <div id="volumeBar" class="bg-gradient-to-r from-blue-400 to-blue-600 rounded-full h-3 transition-all duration-100" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pitch Visualizer -->
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 mb-6">
+                <div class="text-center mb-3">
+                    <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">Pitch Accuracy</div>
+                    <div class="pitch-visualizer">
+                        <div id="targetPitch" class="target-pitch"></div>
+                        <div id="userPitch" class="pitch-indicator"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-500 mt-1">
+                        <span>Low</span>
+                        <span>Perfect</span>
+                        <span>High</span>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <span id="pitchFeedback" class="text-lg font-semibold">🎵 Start singing!</span>
+                </div>
+            </div>
+
+            <!-- Lyrics Display -->
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6 mb-6 min-h-[300px]">
+                <div id="lyricsContainer" class="text-center space-y-4">
+                    <!-- Lyrics will be populated here -->
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex justify-center items-center space-x-4 mb-6">
+                <button id="playPauseBtn" class="bg-primary hover:bg-primary-dark text-white rounded-full w-16 h-16 flex items-center justify-center text-2xl transition-all duration-300 glow">
+                    ▶️
+                </button>
+                <button id="restartBtn" class="bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-300 rounded-full w-12 h-12 flex items-center justify-center transition-all duration-300">
+                    🔄
+                </button>
+                <button id="backBtn" class="bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-300 rounded-full w-12 h-12 flex items-center justify-center transition-all duration-300">
+                    🏠
+                </button>
+            </div>
+
+            <!-- Performance Stats -->
+            <div id="performanceStats" class="hidden bg-gradient-to-r from-primary to-purple-600 rounded-lg p-6 text-white text-center">
+                <h3 class="text-2xl font-bold mb-4">🎉 Performance Complete!</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <div class="text-3xl font-bold" id="finalScore">0</div>
+                        <div class="text-sm opacity-80">Final Score</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold" id="accuracyPercent">0%</div>
+                        <div class="text-sm opacity-80">Accuracy</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold" id="performanceRating">⭐</div>
+                        <div class="text-sm opacity-80">Rating</div>
+                    </div>
+                </div>
+                <button id="tryAgainBtn" class="mt-4 bg-white text-primary px-6 py-2 rounded-full font-semibold hover:bg-gray-100 transition-all duration-300">
+                    Try Again
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Audio and microphone variables
+        let audioContext = null;
+        let microphone = null;
+        let analyser = null;
+        let dataArray = null;
+        let pitchDetector = null;
+        let backgroundMusic = null;
+        let micPermissionGranted = false;
+
+        // Song database with pitch information
+        const songs = {
+            'happy-birthday': {
+                title: 'Happy Birthday',
+                duration: 20,
+                bpm: 90,
+                key: 'C',
+                lyrics: [
+                    { text: 'Happy birthday to you', start: 0, end: 4, pitch: 262 }, // C4
+                    { text: 'Happy birthday to you', start: 4, end: 8, pitch: 294 }, // D4
+                    { text: 'Happy birthday dear friend', start: 8, end: 12, pitch: 330 }, // E4
+                    { text: 'Happy birthday to you', start: 12, end: 16, pitch: 262 }, // C4
+                    { text: '🎉 Celebration time! 🎉', start: 16, end: 20, pitch: 220 } // A3
+                ]
+            },
+            'twinkle-star': {
+                title: 'Twinkle Twinkle Little Star',
+                duration: 24,
+                bpm: 120,
+                key: 'C',
+                lyrics: [
+                    { text: 'Twinkle, twinkle, little star', start: 0, end: 4, pitch: 262 }, // C4
+                    { text: 'How I wonder what you are', start: 4, end: 8, pitch: 392 }, // G4
+                    { text: 'Up above the world so high', start: 8, end: 12, pitch: 440 }, // A4
+                    { text: 'Like a diamond in the sky', start: 12, end: 16, pitch: 392 }, // G4
+                    { text: 'Twinkle, twinkle, little star', start: 16, end: 20, pitch: 349 }, // F4
+                    { text: 'How I wonder what you are', start: 20, end: 24, pitch: 262 } // C4
+                ]
+            },
+            'amazing-grace': {
+                title: 'Amazing Grace',
+                duration: 32,
+                bpm: 80,
+                key: 'G',
+                lyrics: [
+                    { text: 'Amazing grace, how sweet the sound', start: 0, end: 6, pitch: 392 }, // G4
+                    { text: 'That saved a wretch like me', start: 6, end: 12, pitch: 440 }, // A4
+                    { text: 'I once was lost, but now am found', start: 12, end: 18, pitch: 494 }, // B4
+                    { text: 'Was blind, but now I see', start: 18, end: 24, pitch: 392 }, // G4
+                    { text: '✨ Beautiful performance! ✨', start: 24, end: 32, pitch: 294 } // D4
+                ]
+            },
+            'row-boat': {
+                title: 'Row, Row, Row Your Boat',
+                duration: 16,
+                bpm: 100,
+                key: 'C',
+                lyrics: [
+                    { text: 'Row, row, row your boat', start: 0, end: 4, pitch: 262 }, // C4
+                    { text: 'Gently down the stream', start: 4, end: 8, pitch: 294 }, // D4
+                    { text: 'Merrily, merrily, merrily, merrily', start: 8, end: 12, pitch: 330 }, // E4
+                    { text: 'Life is but a dream', start: 12, end: 16, pitch: 262 } // C4
+                ]
+            }
+        };
+
+        // Game state
+        let currentSong = null;
+        let isPlaying = false;
+        let currentTime = 0;
+        let score = 0;
+        let gameInterval = null;
+        let totalHits = 0;
+        let maxHits = 0;
+        let pitchHits = 0;
+        let currentUserPitch = 0;
+        let currentTargetPitch = 0;
+        let volumeLevel = 0;
+
+        // DOM elements
+        const micPermission = document.getElementById('micPermission');
+        const enableMicBtn = document.getElementById('enableMicBtn');
+        const micStatus = document.getElementById('micStatus');
+        const songSelection = document.getElementById('songSelection');
+        const karaokeScreen = document.getElementById('karaokeScreen');
+        const currentSongTitle = document.getElementById('currentSongTitle');
+        const currentTimeDisplay = document.getElementById('currentTime');
+        const totalTimeDisplay = document.getElementById('totalTime');
+        const progressBar = document.getElementById('progressBar');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const scoreBar = document.getElementById('scoreBar');
+        const lyricsContainer = document.getElementById('lyricsContainer');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const backBtn = document.getElementById('backBtn');
+        const performanceStats = document.getElementById('performanceStats');
+        const finalScore = document.getElementById('finalScore');
+        const accuracyPercent = document.getElementById('accuracyPercent');
+        const performanceRating = document.getElementById('performanceRating');
+        const tryAgainBtn = document.getElementById('tryAgainBtn');
+        
+        // Audio visualization elements
+        const micIcon = document.getElementById('micIcon');
+        const volumeBar = document.getElementById('volumeBar');
+        const targetPitch = document.getElementById('targetPitch');
+        const userPitch = document.getElementById('userPitch');
+        const pitchFeedback = document.getElementById('pitchFeedback');
+
+        // Event listeners
+        enableMicBtn.addEventListener('click', requestMicrophone);
+        
+        document.querySelectorAll('.song-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const songId = card.dataset.song;
+                startKaraoke(songId);
+            });
+        });
+
+        playPauseBtn.addEventListener('click', togglePlayPause);
+        restartBtn.addEventListener('click', restartSong);
+        backBtn.addEventListener('click', goHome);
+        tryAgainBtn.addEventListener('click', restartSong);
+
+        // Microphone and Audio Setup
+        async function requestMicrophone() {
+            try {
+                micStatus.textContent = 'Requesting microphone access...';
+                micStatus.className = 'mt-4 text-sm text-blue-600 dark:text-blue-400';
+
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                microphone = audioContext.createMediaStreamSource(stream);
+                analyser = audioContext.createAnalyser();
+                
+                analyser.fftSize = 4096;
+                analyser.smoothingTimeConstant = 0.8;
+                microphone.connect(analyser);
+
+                dataArray = new Float32Array(analyser.fftSize);
+                
+                micPermissionGranted = true;
+                micStatus.textContent = '✅ Microphone enabled! Choose a song to start.';
+                micStatus.className = 'mt-4 text-sm text-green-600 dark:text-green-400';
+                
+                // Show song selection
+                setTimeout(() => {
+                    micPermission.classList.add('hidden');
+                    songSelection.classList.remove('hidden');
+                }, 1500);
+
+                // Start audio analysis
+                startAudioAnalysis();
+
+            } catch (error) {
+                console.error('Microphone access denied:', error);
+                micStatus.textContent = '❌ Microphone access denied. Please allow microphone access and try again.';
+                micStatus.className = 'mt-4 text-sm text-red-600 dark:text-red-400';
+            }
+        }
+
+        function startAudioAnalysis() {
+            function analyzeAudio() {
+                if (!analyser || !isPlaying) {
+                    requestAnimationFrame(analyzeAudio);
+                    return;
+                }
+
+                analyser.getFloatTimeDomainData(dataArray);
+                
+                // Calculate volume level
+                let sum = 0;
+                for (let i = 0; i < dataArray.length; i++) {
+                    sum += dataArray[i] * dataArray[i];
+                }
+                volumeLevel = Math.sqrt(sum / dataArray.length) * 1000;
+                
+                // Update volume bar
+                const volumePercent = Math.min(volumeLevel * 5, 100);
+                volumeBar.style.width = volumePercent + '%';
+                
+                // Animate microphone icon when singing
+                if (volumeLevel > 2) {
+                    micIcon.classList.add('pulse-mic');
+                } else {
+                    micIcon.classList.remove('pulse-mic');
+                }
+
+                // Pitch detection using autocorrelation
+                currentUserPitch = detectPitch(dataArray, audioContext.sampleRate);
+                
+                // Update pitch visualization and scoring
+                updatePitchVisualization();
+                
+                requestAnimationFrame(analyzeAudio);
+            }
+            analyzeAudio();
+        }
+
+        function detectPitch(buffer, sampleRate) {
+            // Simple autocorrelation pitch detection
+            const minFreq = 80;  // Minimum frequency (Hz)
+            const maxFreq = 1000; // Maximum frequency (Hz)
+            const minPeriod = Math.floor(sampleRate / maxFreq);
+            const maxPeriod = Math.floor(sampleRate / minFreq);
+            
+            let bestCorrelation = 0;
+            let bestPeriod = 0;
+            
+            for (let period = minPeriod; period < maxPeriod; period++) {
+                let correlation = 0;
+                for (let i = 0; i < buffer.length - period; i++) {
+                    correlation += buffer[i] * buffer[i + period];
+                }
+                
+                if (correlation > bestCorrelation) {
+                    bestCorrelation = correlation;
+                    bestPeriod = period;
+                }
+            }
+            
+            if (bestCorrelation > 0.01 && volumeLevel > 1) {
+                return sampleRate / bestPeriod;
+            }
+            return 0;
+        }
+
+        function updatePitchVisualization() {
+            if (!currentSong || !isPlaying) return;
+
+            // Get current target pitch from lyrics
+            const currentLine = getCurrentLine();
+            if (currentLine) {
+                currentTargetPitch = currentLine.pitch;
+                
+                // Update target pitch indicator (green line)
+                const targetPosition = pitchToPosition(currentTargetPitch);
+                targetPitch.style.left = targetPosition + '%';
+                
+                // Update user pitch indicator (red line)
+                if (currentUserPitch > 0) {
+                    const userPosition = pitchToPosition(currentUserPitch);
+                    userPitch.style.left = userPosition + '%';
+                    
+                    // Calculate pitch accuracy
+                    const pitchDifference = Math.abs(currentUserPitch - currentTargetPitch);
+                    const tolerance = 20; // Hz tolerance
+                    
+                    if (pitchDifference < tolerance && volumeLevel > 2) {
+                        // Good pitch match!
+                        score += 5;
+                        pitchHits++;
+                        pitchFeedback.textContent = '🎯 Perfect pitch!';
+                        pitchFeedback.className = 'text-lg font-semibold text-green-600 dark:text-green-400';
+                        
+                        // Create pitch hit particle
+                        createPitchParticle('PERFECT!');
+                        
+                    } else if (pitchDifference < tolerance * 2 && volumeLevel > 2) {
+                        // Close pitch
+                        score += 2;
+                        pitchFeedback.textContent = '🎵 Good!';
+                        pitchFeedback.className = 'text-lg font-semibold text-yellow-600 dark:text-yellow-400';
+                        
+                    } else if (volumeLevel > 2) {
+                        // Off pitch
+                        pitchFeedback.textContent = '🎶 Keep trying!';
+                        pitchFeedback.className = 'text-lg font-semibold text-red-600 dark:text-red-400';
+                    }
+                } else {
+                    userPitch.style.left = '0%';
+                    if (volumeLevel < 1) {
+                        pitchFeedback.textContent = '🎤 Sing louder!';
+                        pitchFeedback.className = 'text-lg font-semibold text-gray-600 dark:text-gray-400';
+                    }
+                }
+            }
+        }
+
+        function getCurrentLine() {
+            for (let line of currentSong.lyrics) {
+                if (currentTime >= line.start && currentTime <= line.end) {
+                    return line;
+                }
+            }
+            return null;
+        }
+
+        function pitchToPosition(frequency) {
+            // Map frequency to position (0-100%)
+            const minFreq = 150; // Low end
+            const maxFreq = 600;  // High end
+            const clampedFreq = Math.max(minFreq, Math.min(maxFreq, frequency));
+            return ((clampedFreq - minFreq) / (maxFreq - minFreq)) * 100;
+        }
+
+        function createPitchParticle(text) {
+            const particle = document.createElement('div');
+            particle.textContent = text;
+            particle.className = 'fixed text-green-400 font-bold text-sm pointer-events-none z-50';
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.top = Math.random() * 100 + 200 + 'px';
+            particle.style.animation = 'bounce-gentle 1.5s ease-out forwards';
+            document.body.appendChild(particle);
+            
+            setTimeout(() => {
+                if (document.body.contains(particle)) {
+                    document.body.removeChild(particle);
+                }
+            }, 1500);
+        }
+
+        // Generate background music using Web Audio API
+        function createBackgroundMusic() {
+            if (!audioContext || !currentSong) return;
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Set low volume for background
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            
+            // Simple melody based on song key
+            const baseFreq = currentSong.key === 'C' ? 262 : 392; // C4 or G4
+            oscillator.frequency.setValueAtTime(baseFreq, audioContext.currentTime);
+            
+            oscillator.type = 'sine';
+            oscillator.start();
+            
+            // Create a simple rhythm
+            const noteDuration = 60 / currentSong.bpm; // seconds per beat
+            let currentNote = 0;
+            
+            const playNextNote = () => {
+                if (!isPlaying) return;
+                
+                const currentLine = getCurrentLine();
+                if (currentLine) {
+                    oscillator.frequency.setValueAtTime(currentLine.pitch * 0.5, audioContext.currentTime);
+                }
+                
+                currentNote++;
+                setTimeout(playNextNote, noteDuration * 1000);
+            };
+            
+            setTimeout(playNextNote, 100);
+            
+            return oscillator;
+        }
+
+        // Karaoke functions
+        function startKaraoke(songId) {
+            currentSong = songs[songId];
+            currentTime = 0;
+            score = 0;
+            totalHits = 0;
+            maxHits = currentSong.lyrics.length;
+            
+            songSelection.classList.add('hidden');
+            karaokeScreen.classList.remove('hidden');
+            performanceStats.classList.add('hidden');
+            
+            currentSongTitle.textContent = currentSong.title;
+            totalTimeDisplay.textContent = formatTime(currentSong.duration);
+            scoreDisplay.textContent = '0';
+            
+            renderLyrics();
+            updateDisplay();
+        }
+
+        function renderLyrics() {
+            lyricsContainer.innerHTML = '';
+            currentSong.lyrics.forEach((line, index) => {
+                const lineElement = document.createElement('div');
+                lineElement.className = 'lyrics-line text-xl md:text-2xl py-2 opacity-50';
+                lineElement.textContent = line.text;
+                lineElement.id = `line-${index}`;
+                lyricsContainer.appendChild(lineElement);
+            });
+        }
+
+        function togglePlayPause() {
+            if (isPlaying) {
+                pauseKaraoke();
+            } else {
+                playKaraoke();
+            }
+        }
+
+        function playKaraoke() {
+            isPlaying = true;
+            playPauseBtn.textContent = '⏸️';
+            playPauseBtn.classList.add('glow');
+            
+            // Start background music
+            if (audioContext && !backgroundMusic) {
+                backgroundMusic = createBackgroundMusic();
+            }
+            
+            gameInterval = setInterval(() => {
+                currentTime += 0.1;
+                updateDisplay();
+                checkLyrics();
+                
+                if (currentTime >= currentSong.duration) {
+                    endKaraoke();
+                }
+            }, 100);
+        }
+
+        function pauseKaraoke() {
+            isPlaying = false;
+            playPauseBtn.textContent = '▶️';
+            playPauseBtn.classList.remove('glow');
+            clearInterval(gameInterval);
+        }
+
+        function restartSong() {
+            pauseKaraoke();
+            currentTime = 0;
+            score = 0;
+            totalHits = 0;
+            performanceStats.classList.add('hidden');
+            updateDisplay();
+            renderLyrics();
+        }
+
+        function goHome() {
+            pauseKaraoke();
+            karaokeScreen.classList.add('hidden');
+            songSelection.classList.remove('hidden');
+            currentSong = null;
+        }
+
+        function endKaraoke() {
+            pauseKaraoke();
+            showPerformanceStats();
+        }
+
+        function updateDisplay() {
+            currentTimeDisplay.textContent = formatTime(currentTime);
+            const progress = (currentTime / currentSong.duration) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            scoreDisplay.textContent = Math.round(score);
+            const scoreProgress = Math.min((score / (maxHits * 100)) * 100, 100);
+            scoreBar.style.width = `${scoreProgress}%`;
+        }
+
+        function checkLyrics() {
+            currentSong.lyrics.forEach((line, index) => {
+                const lineElement = document.getElementById(`line-${index}`);
+                
+                if (currentTime >= line.start && currentTime <= line.end) {
+                    // Current line
+                    lineElement.className = 'lyrics-line text-xl md:text-2xl py-2 current-line font-bold';
+                    totalHits++;
+                } else if (currentTime > line.end) {
+                    // Past lines
+                    lineElement.className = 'lyrics-line text-xl md:text-2xl py-2 opacity-30';
+                } else {
+                    // Future lines
+                    lineElement.className = 'lyrics-line text-xl md:text-2xl py-2 opacity-50';
+                }
+            });
+        }
+
+        function createScoreParticle() {
+            const particle = document.createElement('div');
+            particle.textContent = '+2';
+            particle.className = 'fixed text-primary font-bold text-lg pointer-events-none z-50';
+            particle.style.left = Math.random() * window.innerWidth + 'px';
+            particle.style.top = '50%';
+            particle.style.animation = 'bounce-gentle 1s ease-out forwards';
+            document.body.appendChild(particle);
+            
+            setTimeout(() => {
+                document.body.removeChild(particle);
+            }, 1000);
+        }
+
+        function showPerformanceStats() {
+            performanceStats.classList.remove('hidden');
+            
+            // Calculate accuracy based on pitch hits vs. total possible hits
+            const possiblePitchHits = maxHits * 10; // Each line has ~10 opportunities for pitch hits
+            const pitchAccuracy = Math.round((pitchHits / possiblePitchHits) * 100);
+            const finalScoreValue = Math.round(score);
+            
+            finalScore.textContent = finalScoreValue;
+            accuracyPercent.textContent = Math.min(pitchAccuracy, 100) + '%';
+            
+            // Rating based on score and accuracy
+            let rating = '⭐';
+            if (pitchAccuracy >= 80 && finalScoreValue >= 400) rating = '⭐⭐⭐⭐⭐';
+            else if (pitchAccuracy >= 70 && finalScoreValue >= 300) rating = '⭐⭐⭐⭐';
+            else if (pitchAccuracy >= 60 && finalScoreValue >= 200) rating = '⭐⭐⭐';
+            else if (pitchAccuracy >= 40 && finalScoreValue >= 100) rating = '⭐⭐';
+            
+            performanceRating.textContent = rating;
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Touch and keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && currentSong) {
+                e.preventDefault();
+                togglePlayPause();
+            }
+        });
+
+        // Add some bounce animation to score display
+        setInterval(() => {
+            if (isPlaying) {
+                scoreDisplay.classList.add('bounce-gentle');
+                setTimeout(() => {
+                    scoreDisplay.classList.remove('bounce-gentle');
+                }, 2000);
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
