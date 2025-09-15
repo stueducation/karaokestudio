@@ -273,19 +273,63 @@
         let backgroundMusic = null;
         let micPermissionGranted = false;
 
-        // Song database with pitch information
+        // Song database with word-by-word pitch information and actual melodies
         const songs = {
             'happy-birthday': {
                 title: 'Happy Birthday',
                 duration: 20,
                 bpm: 90,
                 key: 'C',
+                melody: [
+                    {note: 262, start: 0, duration: 0.5}, {note: 262, start: 0.5, duration: 0.5}, // Happy birth-
+                    {note: 294, start: 1, duration: 1}, // day
+                    {note: 262, start: 2, duration: 1}, // to
+                    {note: 349, start: 3, duration: 1}, // you
+                    {note: 330, start: 4, duration: 2}, // (pause)
+                    
+                    {note: 262, start: 6, duration: 0.5}, {note: 262, start: 6.5, duration: 0.5}, // Happy birth-
+                    {note: 294, start: 7, duration: 1}, // day
+                    {note: 262, start: 8, duration: 1}, // to
+                    {note: 392, start: 9, duration: 1}, // you
+                    {note: 349, start: 10, duration: 2}, // (pause)
+                    
+                    {note: 262, start: 12, duration: 0.5}, {note: 262, start: 12.5, duration: 0.5}, // Happy birth-
+                    {note: 523, start: 13, duration: 1}, // day
+                    {note: 440, start: 14, duration: 1}, // dear
+                    {note: 349, start: 15, duration: 1}, // friend
+                    {note: 330, start: 16, duration: 1}, // (hold)
+                    {note: 294, start: 17, duration: 1}, // (end)
+                ],
+                words: [
+                    { text: 'Happy', start: 0, end: 0.5, pitch: 262 },
+                    { text: 'birth-', start: 0.5, end: 1, pitch: 262 },
+                    { text: 'day', start: 1, end: 2, pitch: 294 },
+                    { text: 'to', start: 2, end: 3, pitch: 262 },
+                    { text: 'you', start: 3, end: 5, pitch: 349 },
+                    
+                    { text: 'Happy', start: 6, end: 6.5, pitch: 262 },
+                    { text: 'birth-', start: 6.5, end: 7, pitch: 262 },
+                    { text: 'day', start: 7, end: 8, pitch: 294 },
+                    { text: 'to', start: 8, end: 9, pitch: 262 },
+                    { text: 'you', start: 9, end: 11, pitch: 392 },
+                    
+                    { text: 'Happy', start: 12, end: 12.5, pitch: 262 },
+                    { text: 'birth-', start: 12.5, end: 13, pitch: 262 },
+                    { text: 'day', start: 13, end: 14, pitch: 523 },
+                    { text: 'dear', start: 14, end: 15, pitch: 440 },
+                    { text: 'friend', start: 15, end: 17, pitch: 349 },
+                    
+                    { text: 'Happy', start: 17, end: 17.5, pitch: 466 },
+                    { text: 'birth-', start: 17.5, end: 18, pitch: 466 },
+                    { text: 'day', start: 18, end: 19, pitch: 440 },
+                    { text: 'to', start: 19, end: 19.5, pitch: 349 },
+                    { text: 'you!', start: 19.5, end: 20, pitch: 330 }
+                ],
                 lyrics: [
-                    { text: 'Happy birthday to you', start: 0, end: 4, pitch: 262 }, // C4
-                    { text: 'Happy birthday to you', start: 4, end: 8, pitch: 294 }, // D4
-                    { text: 'Happy birthday dear friend', start: 8, end: 12, pitch: 330 }, // E4
-                    { text: 'Happy birthday to you', start: 12, end: 16, pitch: 262 }, // C4
-                    { text: '🎉 Celebration time! 🎉', start: 16, end: 20, pitch: 220 } // A3
+                    { text: 'Happy birthday to you', start: 0, end: 5 },
+                    { text: 'Happy birthday to you', start: 6, end: 11 },
+                    { text: 'Happy birthday dear friend', start: 12, end: 17 },
+                    { text: 'Happy birthday to you!', start: 17, end: 20 }
                 ]
             },
             'twinkle-star': {
@@ -293,26 +337,39 @@
                 duration: 24,
                 bpm: 120,
                 key: 'C',
+                melody: [
+                    {note: 262, start: 0, duration: 1}, {note: 262, start: 1, duration: 1}, // Twin-kle
+                    {note: 392, start: 2, duration: 1}, {note: 392, start: 3, duration: 1}, // twin-kle
+                    {note: 440, start: 4, duration: 1}, {note: 440, start: 5, duration: 1}, // lit-tle
+                    {note: 392, start: 6, duration: 2}, // star
+                    
+                    {note: 349, start: 8, duration: 1}, {note: 349, start: 9, duration: 1}, // How I
+                    {note: 330, start: 10, duration: 1}, {note: 330, start: 11, duration: 1}, // won-der
+                    {note: 294, start: 12, duration: 1}, {note: 294, start: 13, duration: 1}, // what you
+                    {note: 262, start: 14, duration: 2}, // are
+                ],
+                words: [
+                    { text: 'Twin-', start: 0, end: 1, pitch: 262 },
+                    { text: 'kle', start: 1, end: 2, pitch: 262 },
+                    { text: 'twin-', start: 2, end: 3, pitch: 392 },
+                    { text: 'kle', start: 3, end: 4, pitch: 392 },
+                    { text: 'lit-', start: 4, end: 5, pitch: 440 },
+                    { text: 'tle', start: 5, end: 6, pitch: 440 },
+                    { text: 'star', start: 6, end: 8, pitch: 392 },
+                    
+                    { text: 'How', start: 8, end: 9, pitch: 349 },
+                    { text: 'I', start: 9, end: 10, pitch: 349 },
+                    { text: 'won-', start: 10, end: 11, pitch: 330 },
+                    { text: 'der', start: 11, end: 12, pitch: 330 },
+                    { text: 'what', start: 12, end: 13, pitch: 294 },
+                    { text: 'you', start: 13, end: 14, pitch: 294 },
+                    { text: 'are', start: 14, end: 16, pitch: 262 }
+                ],
                 lyrics: [
-                    { text: 'Twinkle, twinkle, little star', start: 0, end: 4, pitch: 262 }, // C4
-                    { text: 'How I wonder what you are', start: 4, end: 8, pitch: 392 }, // G4
-                    { text: 'Up above the world so high', start: 8, end: 12, pitch: 440 }, // A4
-                    { text: 'Like a diamond in the sky', start: 12, end: 16, pitch: 392 }, // G4
-                    { text: 'Twinkle, twinkle, little star', start: 16, end: 20, pitch: 349 }, // F4
-                    { text: 'How I wonder what you are', start: 20, end: 24, pitch: 262 } // C4
-                ]
-            },
-            'amazing-grace': {
-                title: 'Amazing Grace',
-                duration: 32,
-                bpm: 80,
-                key: 'G',
-                lyrics: [
-                    { text: 'Amazing grace, how sweet the sound', start: 0, end: 6, pitch: 392 }, // G4
-                    { text: 'That saved a wretch like me', start: 6, end: 12, pitch: 440 }, // A4
-                    { text: 'I once was lost, but now am found', start: 12, end: 18, pitch: 494 }, // B4
-                    { text: 'Was blind, but now I see', start: 18, end: 24, pitch: 392 }, // G4
-                    { text: '✨ Beautiful performance! ✨', start: 24, end: 32, pitch: 294 } // D4
+                    { text: 'Twinkle, twinkle, little star', start: 0, end: 8 },
+                    { text: 'How I wonder what you are', start: 8, end: 16 },
+                    { text: 'Up above the world so high', start: 16, end: 24 },
+                    { text: 'Like a diamond in the sky', start: 24, end: 32 }
                 ]
             },
             'row-boat': {
@@ -320,11 +377,33 @@
                 duration: 16,
                 bpm: 100,
                 key: 'C',
+                melody: [
+                    {note: 262, start: 0, duration: 0.5}, {note: 262, start: 0.5, duration: 0.5}, // Row row
+                    {note: 262, start: 1, duration: 0.5}, {note: 294, start: 1.5, duration: 0.5}, // row your
+                    {note: 330, start: 2, duration: 2}, // boat
+                    
+                    {note: 330, start: 4, duration: 1}, {note: 294, start: 5, duration: 1}, // Gent-ly
+                    {note: 330, start: 6, duration: 1}, {note: 349, start: 7, duration: 1}, // down the
+                    {note: 392, start: 8, duration: 2}, // stream
+                ],
+                words: [
+                    { text: 'Row,', start: 0, end: 0.5, pitch: 262 },
+                    { text: 'row,', start: 0.5, end: 1, pitch: 262 },
+                    { text: 'row', start: 1, end: 1.5, pitch: 262 },
+                    { text: 'your', start: 1.5, end: 2, pitch: 294 },
+                    { text: 'boat', start: 2, end: 4, pitch: 330 },
+                    
+                    { text: 'Gent-', start: 4, end: 5, pitch: 330 },
+                    { text: 'ly', start: 5, end: 6, pitch: 294 },
+                    { text: 'down', start: 6, end: 7, pitch: 330 },
+                    { text: 'the', start: 7, end: 8, pitch: 349 },
+                    { text: 'stream', start: 8, end: 10, pitch: 392 }
+                ],
                 lyrics: [
-                    { text: 'Row, row, row your boat', start: 0, end: 4, pitch: 262 }, // C4
-                    { text: 'Gently down the stream', start: 4, end: 8, pitch: 294 }, // D4
-                    { text: 'Merrily, merrily, merrily, merrily', start: 8, end: 12, pitch: 330 }, // E4
-                    { text: 'Life is but a dream', start: 12, end: 16, pitch: 262 } // C4
+                    { text: 'Row, row, row your boat', start: 0, end: 4 },
+                    { text: 'Gently down the stream', start: 4, end: 10 },
+                    { text: 'Merrily, merrily, merrily, merrily', start: 10, end: 14 },
+                    { text: 'Life is but a dream', start: 14, end: 16 }
                 ]
             }
         };
@@ -499,10 +578,10 @@
         function updatePitchVisualization() {
             if (!currentSong || !isPlaying) return;
 
-            // Get current target pitch from lyrics
-            const currentLine = getCurrentLine();
-            if (currentLine) {
-                currentTargetPitch = currentLine.pitch;
+            // Get current target pitch from word-by-word data
+            const currentWord = getCurrentWord();
+            if (currentWord) {
+                currentTargetPitch = currentWord.pitch;
                 
                 // Update target pitch indicator (green line)
                 const targetPosition = pitchToPosition(currentTargetPitch);
@@ -521,7 +600,7 @@
                         // Good pitch match!
                         score += 5;
                         pitchHits++;
-                        pitchFeedback.textContent = '🎯 Perfect pitch!';
+                        pitchFeedback.textContent = `🎯 Perfect! "${currentWord.text}"`;
                         pitchFeedback.className = 'text-lg font-semibold text-green-600 dark:text-green-400';
                         
                         // Create pitch hit particle
@@ -530,22 +609,35 @@
                     } else if (pitchDifference < tolerance * 2 && volumeLevel > 2) {
                         // Close pitch
                         score += 2;
-                        pitchFeedback.textContent = '🎵 Good!';
+                        pitchFeedback.textContent = `🎵 Good! "${currentWord.text}"`;
                         pitchFeedback.className = 'text-lg font-semibold text-yellow-600 dark:text-yellow-400';
                         
                     } else if (volumeLevel > 2) {
                         // Off pitch
-                        pitchFeedback.textContent = '🎶 Keep trying!';
+                        pitchFeedback.textContent = `🎶 Try "${currentWord.text}" again`;
                         pitchFeedback.className = 'text-lg font-semibold text-red-600 dark:text-red-400';
                     }
                 } else {
                     userPitch.style.left = '0%';
                     if (volumeLevel < 1) {
-                        pitchFeedback.textContent = '🎤 Sing louder!';
+                        pitchFeedback.textContent = `🎤 Sing "${currentWord.text}" louder!`;
                         pitchFeedback.className = 'text-lg font-semibold text-gray-600 dark:text-gray-400';
                     }
                 }
+            } else {
+                pitchFeedback.textContent = '🎵 Get ready to sing!';
+                pitchFeedback.className = 'text-lg font-semibold text-gray-600 dark:text-gray-400';
             }
+        }
+
+        function getCurrentWord() {
+            if (!currentSong.words) return null;
+            for (let word of currentSong.words) {
+                if (currentTime >= word.start && currentTime <= word.end) {
+                    return word;
+                }
+            }
+            return null;
         }
 
         function getCurrentLine() {
@@ -581,45 +673,48 @@
             }, 1500);
         }
 
-        // Generate background music using Web Audio API
+        // Generate real melody using Web Audio API
         function createBackgroundMusic() {
-            if (!audioContext || !currentSong) return;
+            if (!audioContext || !currentSong || !currentSong.melody) return;
 
-            const oscillator = audioContext.createOscillator();
             const gainNode = audioContext.createGain();
-            
-            oscillator.connect(gainNode);
             gainNode.connect(audioContext.destination);
+            gainNode.gain.setValueAtTime(0.15, audioContext.currentTime); // Background volume
             
-            // Set low volume for background
-            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
-            
-            // Simple melody based on song key
-            const baseFreq = currentSong.key === 'C' ? 262 : 392; // C4 or G4
-            oscillator.frequency.setValueAtTime(baseFreq, audioContext.currentTime);
-            
-            oscillator.type = 'sine';
-            oscillator.start();
-            
-            // Create a simple rhythm
-            const noteDuration = 60 / currentSong.bpm; // seconds per beat
-            let currentNote = 0;
-            
-            const playNextNote = () => {
+            const playMelody = () => {
                 if (!isPlaying) return;
                 
-                const currentLine = getCurrentLine();
-                if (currentLine) {
-                    oscillator.frequency.setValueAtTime(currentLine.pitch * 0.5, audioContext.currentTime);
-                }
+                const startTime = audioContext.currentTime;
                 
-                currentNote++;
-                setTimeout(playNextNote, noteDuration * 1000);
+                // Play each note in the melody
+                currentSong.melody.forEach(note => {
+                    const oscillator = audioContext.createOscillator();
+                    const noteGain = audioContext.createGain();
+                    
+                    oscillator.connect(noteGain);
+                    noteGain.connect(gainNode);
+                    
+                    // Use a warmer sound
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(note.note, startTime + note.start);
+                    
+                    // Create envelope for natural sound
+                    noteGain.gain.setValueAtTime(0, startTime + note.start);
+                    noteGain.gain.linearRampToValueAtTime(0.8, startTime + note.start + 0.05);
+                    noteGain.gain.exponentialRampToValueAtTime(0.001, startTime + note.start + note.duration);
+                    
+                    oscillator.start(startTime + note.start);
+                    oscillator.stop(startTime + note.start + note.duration);
+                });
+                
+                // Loop the melody
+                setTimeout(() => {
+                    if (isPlaying) playMelody();
+                }, currentSong.duration * 1000);
             };
             
-            setTimeout(playNextNote, 100);
-            
-            return oscillator;
+            playMelody();
+            return gainNode;
         }
 
         // Karaoke functions
