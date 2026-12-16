@@ -250,8 +250,8 @@
   <!-- Split-Screen Viewport Divider (Local 2P Mode) -->
   <div id="split-divider" class="hidden">
     <div id="split-divider-line" class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-1 bg-gradient-to-b from-amber-400 via-white to-sky-400 shadow-[0_0_16px_rgba(255,255,255,0.85)]"></div>
-    <div class="absolute top-20 left-3 px-2.5 py-1 rounded-lg bg-amber-500/90 text-slate-950 font-black text-[11px] uppercase tracking-wider shadow">P1 • Lane 4</div>
-    <div class="absolute top-20 right-3 px-2.5 py-1 rounded-lg bg-sky-400/95 text-slate-950 font-black text-[11px] uppercase tracking-wider shadow">P2 • Lane 5</div>
+    <div id="split-p1-badge" class="absolute top-20 left-3 px-2.5 py-1 rounded-lg bg-amber-500/90 text-slate-950 font-black text-[11px] uppercase tracking-wider shadow">P1 • Lane 4</div>
+    <div id="split-p2-badge" class="absolute top-20 right-3 px-2.5 py-1 rounded-lg bg-sky-400/95 text-slate-950 font-black text-[11px] uppercase tracking-wider shadow">P2 • Lane 5</div>
   </div>
 
   <!-- High-Speed Radial Speed Lines & Lactic Acid Tunnel-Vision Overlays -->
@@ -703,41 +703,68 @@
 
       <!-- TAB 2: MULTIPLAYER HUB (LOCAL 2P SPLIT-SCREEN + ONLINE WEBRTC ROOMS) -->
       <div id="multiplayer-view" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+        <!-- Top Player Name & Quick Match Settings Bar -->
+        <div class="rounded-2xl bg-slate-900/95 border border-white/15 p-3.5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-5 space-y-1">
+            <label for="player-display-name" class="block text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+              Your Display Name (Shown in Races &amp; Lobby)
+            </label>
+            <div class="flex items-center gap-2">
+              <input id="player-display-name" type="text" maxlength="18" placeholder="Enter your name..." class="flex-1 bg-slate-950 border border-white/20 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white placeholder-slate-500 focus:border-amber-400" />
+              <span class="text-[10px] font-bold text-emerald-300 px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30 shrink-0">Saved</span>
+            </div>
+          </div>
+
+          <div class="md:col-span-4 space-y-1">
+            <label for="mp-quick-event" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              Match Event
+            </label>
+            <select id="mp-quick-event" class="w-full bg-slate-950 border border-white/20 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:border-amber-400"></select>
+          </div>
+
+          <div class="md:col-span-3 space-y-1">
+            <label for="mp-quick-athlete" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              Your Sprinter
+            </label>
+            <select id="mp-quick-athlete" class="w-full bg-slate-950 border border-white/20 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:border-amber-400"></select>
+          </div>
+        </div>
+
         <!-- 3-Way Game Mode Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <!-- Mode 1: Solo -->
-          <button id="mp-select-solo" type="button" class="ui-btn text-left rounded-2xl p-4 border-2 border-amber-400 bg-amber-500/15 flex flex-col justify-between gap-2">
+          <button id="mp-select-solo" type="button" class="ui-btn text-left rounded-2xl p-3.5 border-2 border-amber-400 bg-amber-500/15 flex flex-col justify-between gap-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-black uppercase px-2 py-0.5 rounded bg-amber-400 text-slate-950">1 Player</span>
-              <span class="text-lg">🏅</span>
+              <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-400 text-slate-950">1 Player</span>
+              <span class="text-base">🏅</span>
             </div>
             <div>
-              <div class="text-base font-black text-white">Solo Olympic Career</div>
-              <p class="text-xs text-slate-300 mt-1">Race 7 AI legends across 16 outdoor &amp; banked indoor events, unlock cosmetics, and earn Track Credits.</p>
+              <div class="text-sm font-black text-white">Solo Olympic Career</div>
+              <p class="text-[11px] text-slate-300 mt-0.5">Race 7 AI legends across 16 events &amp; earn Track Credits.</p>
             </div>
           </button>
 
           <!-- Mode 2: Local 2-Player Split-Screen -->
-          <button id="mp-select-local2p" type="button" class="ui-btn text-left rounded-2xl p-4 border border-white/15 bg-slate-900/90 flex flex-col justify-between gap-2">
+          <button id="mp-select-local2p" type="button" class="ui-btn text-left rounded-2xl p-3.5 border border-white/15 bg-slate-900/90 flex flex-col justify-between gap-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-black uppercase px-2 py-0.5 rounded bg-sky-400 text-slate-950">Local 2P Split-Screen</span>
-              <span class="text-lg">🎮</span>
+              <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-sky-400 text-slate-950">Local 2P Split-Screen</span>
+              <span class="text-base">🎮</span>
             </div>
             <div>
-              <div class="text-base font-black text-white">Same-Device Split-Screen PvP</div>
-              <p class="text-xs text-slate-300 mt-1">True dual-camera WebGL split-screen! Player 1 (<span class="font-mono-num text-amber-300">A/D + Space</span>) vs Player 2 (<span class="font-mono-num text-sky-300">←/→ + Enter</span>) or dual touch decks.</p>
+              <div class="text-sm font-black text-white">Same-Device Split-Screen</div>
+              <p class="text-[11px] text-slate-300 mt-0.5">Dual-camera PvP: P1 (<span class="font-mono-num text-amber-300">A/D + Space</span>) vs P2 (<span class="font-mono-num text-sky-300">←/→ + Enter</span>).</p>
             </div>
           </button>
 
           <!-- Mode 3: Online WebRTC Room -->
-          <button id="mp-select-online" type="button" class="ui-btn text-left rounded-2xl p-4 border border-white/15 bg-slate-900/90 flex flex-col justify-between gap-2">
+          <button id="mp-select-online" type="button" class="ui-btn text-left rounded-2xl p-3.5 border border-white/15 bg-slate-900/90 flex flex-col justify-between gap-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-black uppercase px-2 py-0.5 rounded bg-emerald-400 text-slate-950">Online Room</span>
-              <span class="text-lg">🌐</span>
+              <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-400 text-slate-950">Online Room</span>
+              <span class="text-base">🌐</span>
             </div>
             <div>
-              <div class="text-base font-black text-white">Online P2P Head-to-Head</div>
-              <p class="text-xs text-slate-300 mt-1">Create or join a live 5-character room code via WebRTC to race a friend in real time on adjacent lanes!</p>
+              <div class="text-sm font-black text-white">Online P2P Head-to-Head</div>
+              <p class="text-[11px] text-slate-300 mt-0.5">Low-latency WebRTC room code with synced gun &amp; official clock.</p>
             </div>
           </button>
         </div>
@@ -747,17 +774,19 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-black text-white">Local 2-Player Split-Screen Lineup</h3>
-              <p class="text-xs text-slate-400">Choose sprinters for Player 1 (Lane 4) and Player 2 (Lane 5). Hold either player's L+R keys/buttons to enter blocks!</p>
+              <p class="text-xs text-slate-400">Customize both players' names and sprinters. If either player false-starts, the race aborts and resets for both!</p>
             </div>
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-200 border border-sky-400/30">Dual Camera Active</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="rounded-xl bg-slate-950/80 border border-amber-400/40 p-3 space-y-2">
-              <div class="text-xs font-black text-amber-300 uppercase">Player 1 (Lane 4 • A / D / Space)</div>
+              <div class="text-xs font-black text-amber-300 uppercase">Player 1 (Left Screen • A / D / Space)</div>
+              <input id="p1-local-name" type="text" maxlength="16" placeholder="Player 1 Name" class="w-full bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white" />
               <select id="p1-local-select" class="w-full bg-slate-900 border border-white/15 rounded-lg px-2.5 py-2 text-xs font-bold text-white"></select>
             </div>
             <div class="rounded-xl bg-slate-950/80 border border-sky-400/40 p-3 space-y-2">
-              <div class="text-xs font-black text-sky-300 uppercase">Player 2 (Lane 5 • ← / → / Enter)</div>
+              <div class="text-xs font-black text-sky-300 uppercase">Player 2 (Right Screen • ← / → / Enter)</div>
+              <input id="p2-local-name" type="text" maxlength="16" placeholder="Player 2 Name" class="w-full bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white" />
               <select id="p2-local-select" class="w-full bg-slate-900 border border-white/15 rounded-lg px-2.5 py-2 text-xs font-bold text-white"></select>
             </div>
           </div>
@@ -770,7 +799,10 @@
               <h3 class="text-sm font-black text-white">Online WebRTC Room Lobby</h3>
               <p id="online-status-text" class="text-xs text-slate-300">Host a new match or enter a friend's room code.</p>
             </div>
-            <span id="online-conn-badge" class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-white/15">Disconnected</span>
+            <div class="flex items-center gap-2">
+              <span id="online-ping-badge" class="hidden text-[10px] font-mono-num font-bold px-2 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/35">Ping: -- ms</span>
+              <span id="online-conn-badge" class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-white/15">Disconnected</span>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -797,6 +829,24 @@
                   Join
                 </button>
               </div>
+            </div>
+          </div>
+
+          <!-- Live Head-to-Head Matchup Roster Card -->
+          <div id="online-matchup-card" class="rounded-xl bg-slate-950/90 border border-white/12 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="flex items-center justify-between rounded-lg bg-amber-500/10 border border-amber-400/30 px-3 py-2">
+              <div>
+                <div class="text-[9px] font-black uppercase text-amber-300">You (Local)</div>
+                <div id="lobby-local-player" class="text-xs font-black text-white">Player 1 • Josephus Lyles</div>
+              </div>
+              <span class="text-[10px] font-bold text-emerald-300">READY</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg bg-sky-500/10 border border-sky-400/30 px-3 py-2">
+              <div>
+                <div class="text-[9px] font-black uppercase text-sky-300">Opponent (Remote)</div>
+                <div id="lobby-remote-player" class="text-xs font-black text-slate-400">Waiting for opponent...</div>
+              </div>
+              <span id="lobby-remote-status" class="text-[10px] font-bold text-slate-500">OFFLINE</span>
             </div>
           </div>
         </div>
@@ -1269,16 +1319,68 @@ let showAll98Roster = true;
 // 3. MULTIPLAYER ENGINE (SOLO, LOCAL 2P SPLIT-SCREEN, ONLINE WEBRTC ROOMS)
 // ============================================================================
 let gameMode = 'SOLO'; // 'SOLO' | 'LOCAL_2P' | 'ONLINE'
+
+// Persistent Player Display Names
+let playerProfile = { p1Name: 'Player 1', p2Name: 'Player 2' };
+try {
+  const savedProfile = localStorage.getItem('apex_player_profile_v1');
+  if (savedProfile) playerProfile = { ...playerProfile, ...JSON.parse(savedProfile) };
+} catch {}
+function savePlayerProfile() {
+  try { localStorage.setItem('apex_player_profile_v1', JSON.stringify(playerProfile)); } catch {}
+}
+
 const onlineState = {
   peer: null,
-  conn: null,
+  conn: null,       // Reliable channel for control, synced gun & official finish reports
+  fastConn: null,   // Unreliable low-latency UDP-like channel for 45Hz position frames
   isHost: false,
   roomCode: '',
   connected: false,
+  remoteName: 'Opponent',
   remoteAthleteId: DEFAULT_STARTER_IDS[1] || 2,
   remoteSnapshot: null,
-  lastSendTime: 0
+  lastSeqReceived: -1,
+  seqCounter: 0,
+  lastSendTime: 0,
+  lastPingTime: 0,
+  rttMs: 40,
+  clockOffsetMs: 0, // hostClock - localClock
+  pingTimer: null
 };
+
+function getSyncedNow() {
+  // Host is authoritative reference clock; Guest aligns to Host via clockOffsetMs
+  return onlineState.isHost ? performance.now() : (performance.now() + onlineState.clockOffsetMs);
+}
+
+function updateLobbyMatchupUI() {
+  const localEl = document.getElementById('lobby-local-player');
+  const remoteEl = document.getElementById('lobby-remote-player');
+  const remoteStatus = document.getElementById('lobby-remote-status');
+  const pingBadge = document.getElementById('online-ping-badge');
+
+  if (localEl) localEl.textContent = `${playerProfile.p1Name} • ${selectedAthlete.name}`;
+  if (remoteEl && remoteStatus) {
+    if (onlineState.connected) {
+      const remAth = ATHLETES.find(a => a.id === onlineState.remoteAthleteId) || ATHLETES[1];
+      remoteEl.textContent = `${onlineState.remoteName} • ${remAth.name}`;
+      remoteEl.className = 'text-xs font-black text-white';
+      remoteStatus.textContent = 'READY';
+      remoteStatus.className = 'text-[10px] font-bold text-emerald-300';
+      if (pingBadge) {
+        pingBadge.classList.remove('hidden');
+        pingBadge.textContent = `Ping: ${Math.round(onlineState.rttMs)} ms`;
+      }
+    } else {
+      remoteEl.textContent = 'Waiting for opponent...';
+      remoteEl.className = 'text-xs font-black text-slate-400';
+      remoteStatus.textContent = 'OFFLINE';
+      remoteStatus.className = 'text-[10px] font-bold text-slate-500';
+      if (pingBadge) pingBadge.classList.add('hidden');
+    }
+  }
+}
 
 function setGameMode(mode) {
   gameMode = mode;
@@ -1289,7 +1391,6 @@ function setGameMode(mode) {
   const onlinePanel = document.getElementById('online-room-panel');
 
   const activeCls = 'border-2 border-amber-400 bg-amber-500/15';
-  const idleCls = 'border border-white/15 bg-slate-900/90';
 
   [soloBtn, localBtn, onlineBtn].forEach(b => {
     b.classList.remove('border-2', 'border-amber-400', 'bg-amber-500/15', 'border-sky-400', 'bg-sky-500/15', 'border-emerald-400', 'bg-emerald-500/15');
@@ -1300,25 +1401,48 @@ function setGameMode(mode) {
   onlinePanel.classList.add('hidden');
 
   if (mode === 'SOLO') {
-    soloBtn.className = `ui-btn text-left rounded-2xl p-4 flex flex-col justify-between gap-2 ${activeCls}`;
+    soloBtn.className = `ui-btn text-left rounded-2xl p-3.5 flex flex-col justify-between gap-1.5 ${activeCls}`;
   } else if (mode === 'LOCAL_2P') {
-    localBtn.className = `ui-btn text-left rounded-2xl p-4 flex flex-col justify-between gap-2 border-2 border-sky-400 bg-sky-500/15`;
+    localBtn.className = `ui-btn text-left rounded-2xl p-3.5 flex flex-col justify-between gap-1.5 border-2 border-sky-400 bg-sky-500/15`;
     localPanel.classList.remove('hidden');
     populateLocal2PSelects();
   } else if (mode === 'ONLINE') {
-    onlineBtn.className = `ui-btn text-left rounded-2xl p-4 flex flex-col justify-between gap-2 border-2 border-emerald-400 bg-emerald-500/15`;
+    onlineBtn.className = `ui-btn text-left rounded-2xl p-3.5 flex flex-col justify-between gap-1.5 border-2 border-emerald-400 bg-emerald-500/15`;
     onlinePanel.classList.remove('hidden');
+    updateLobbyMatchupUI();
   }
 
   updateMultiplayerHUDState();
   updateFooterSummary();
 }
 
+function populateMultiplayerQuickSelectors() {
+  const evSel = document.getElementById('mp-quick-event');
+  const athSel = document.getElementById('mp-quick-athlete');
+  const nameInp = document.getElementById('player-display-name');
+
+  if (nameInp) nameInp.value = playerProfile.p1Name;
+
+  if (evSel) {
+    evSel.innerHTML = EVENTS.map(ev => `<option value="${ev.id}">${ev.name} (${ev.isIndoor ? 'Indoor' : 'Outdoor'})</option>`).join('');
+    evSel.value = activeEvent.id;
+  }
+  if (athSel) {
+    const unlocked = ATHLETES.filter(a => isAthleteUnlocked(a));
+    athSel.innerHTML = unlocked.map(a => `<option value="${a.id}">${a.name} (${a.country})</option>`).join('');
+    athSel.value = String(selectedAthlete.id);
+  }
+}
+
 function populateLocal2PSelects() {
   const unlocked = ATHLETES.filter(a => isAthleteUnlocked(a));
-  const optsHtml = unlocked.map(a => `<option value="${a.id}">${a.name} (${a.country}) — ${a.runningStyle.label || a.runningStyle.category}</option>`).join('');
+  const optsHtml = unlocked.map(a => `<option value="${a.id}">${a.name} (${a.country})</option>`).join('');
   const s1 = document.getElementById('p1-local-select');
   const s2 = document.getElementById('p2-local-select');
+  const n1 = document.getElementById('p1-local-name');
+  const n2 = document.getElementById('p2-local-name');
+  if (n1) n1.value = playerProfile.p1Name;
+  if (n2) n2.value = playerProfile.p2Name;
   if (s1) { s1.innerHTML = optsHtml; s1.value = String(selectedAthlete.id); }
   if (s2) { s2.innerHTML = optsHtml; s2.value = String(p2SelectedAthlete.id); }
 }
@@ -1335,32 +1459,258 @@ function updateMultiplayerHUDState() {
   if (gameMode === 'LOCAL_2P') {
     modeTag.textContent = '2P Split-Screen';
     modeTag.className = 'text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-200 border border-sky-400/40';
-    if (setupInd) setupInd.textContent = 'Mode: Local 2P Split-Screen';
+    if (setupInd) setupInd.textContent = `Mode: ${playerProfile.p1Name} vs ${playerProfile.p2Name}`;
     singleControls.classList.add('hidden');
     p2Controls.classList.remove('hidden');
     splitDiv.classList.remove('hidden');
     p2Telem.classList.remove('hidden');
-    p1Title.textContent = 'P1 Telemetry';
-    document.getElementById('p2-telem-title').textContent = 'P2 Telemetry';
+    p1Title.textContent = playerProfile.p1Name;
+    document.getElementById('p2-telem-title').textContent = playerProfile.p2Name;
+    document.getElementById('split-p1-badge').textContent = `${playerProfile.p1Name} • Lane 4`;
+    document.getElementById('split-p2-badge').textContent = `${playerProfile.p2Name} • Lane 5`;
   } else if (gameMode === 'ONLINE') {
     modeTag.textContent = onlineState.connected ? `Online • ${onlineState.roomCode}` : 'Online Lobby';
     modeTag.className = 'text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/40';
-    if (setupInd) setupInd.textContent = onlineState.connected ? `Online Connected (${onlineState.roomCode})` : 'Mode: Online Room';
+    if (setupInd) setupInd.textContent = onlineState.connected ? `Online vs ${onlineState.remoteName}` : 'Mode: Online Room';
     singleControls.classList.remove('hidden');
     p2Controls.classList.add('hidden');
     splitDiv.classList.add('hidden');
     p2Telem.classList.toggle('hidden', !onlineState.connected);
-    p1Title.textContent = 'You (P1)';
-    document.getElementById('p2-telem-title').textContent = 'Rival (Online)';
+    p1Title.textContent = `${playerProfile.p1Name} (You)`;
+    document.getElementById('p2-telem-title').textContent = onlineState.remoteName || 'Opponent';
   } else {
     modeTag.textContent = 'Solo';
     modeTag.className = 'text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/35';
-    if (setupInd) setupInd.textContent = 'Mode: Solo Career';
+    if (setupInd) setupInd.textContent = `Runner: ${playerProfile.p1Name}`;
     singleControls.classList.remove('hidden');
     p2Controls.classList.add('hidden');
     splitDiv.classList.add('hidden');
     p2Telem.classList.add('hidden');
-    p1Title.textContent = 'Race Telemetry';
+    p1Title.textContent = playerProfile.p1Name;
+  }
+}
+
+function startPingLoop() {
+  clearInterval(onlineState.pingTimer);
+  const sendPing = () => {
+    if (!onlineState.connected || !onlineState.conn?.open) return;
+    onlineState.lastPingTime = performance.now();
+    sendOnlineReliable({ type: 'PING', t0: onlineState.lastPingTime });
+  };
+  sendPing();
+  onlineState.pingTimer = setInterval(sendPing, 2000);
+}
+
+function initOnlineHostRoom() {
+  if (typeof Peer === 'undefined') {
+    showToast('WebRTC PeerJS unavailable offline — try Local 2P Split-Screen!');
+    return;
+  }
+  try { onlineState.peer?.destroy(); } catch {}
+  clearInterval(onlineState.pingTimer);
+
+  const suffix = Math.floor(100 + Math.random() * 899);
+  const code = `APEX-${suffix}`;
+  onlineState.roomCode = code;
+  onlineState.isHost = true;
+  onlineState.connected = false;
+  onlineState.clockOffsetMs = 0;
+
+  document.getElementById('host-code-box').classList.remove('hidden');
+  document.getElementById('host-room-code').textContent = code;
+  document.getElementById('online-status-text').textContent = `Room ${code} created! Share code with your friend.`;
+  document.getElementById('online-conn-badge').textContent = 'Waiting...';
+
+  const peer = new Peer(code);
+  onlineState.peer = peer;
+
+  peer.on('connection', (conn) => {
+    if (conn.label === 'fast') {
+      onlineState.fastConn = conn;
+      bindFastChannel(conn);
+    } else {
+      onlineState.conn = conn;
+      setupOnlineDataChannel(conn);
+    }
+  });
+
+  peer.on('error', (err) => {
+    document.getElementById('online-status-text').textContent = `Connection issue (${err.type || 'network'}). Retry or use Local 2P.`;
+  });
+}
+
+function joinOnlineRoom(rawCode) {
+  const code = (rawCode || '').trim().toUpperCase();
+  if (!code) { showToast('Enter a valid room code (e.g. APEX-742)'); return; }
+  if (typeof Peer === 'undefined') {
+    showToast('WebRTC PeerJS unavailable offline — try Local 2P Split-Screen!');
+    return;
+  }
+  try { onlineState.peer?.destroy(); } catch {}
+  clearInterval(onlineState.pingTimer);
+
+  onlineState.roomCode = code;
+  onlineState.isHost = false;
+  onlineState.connected = false;
+
+  document.getElementById('online-status-text').textContent = `Connecting to ${code}...`;
+  document.getElementById('online-conn-badge').textContent = 'Connecting...';
+
+  const peer = new Peer();
+  onlineState.peer = peer;
+
+  peer.on('open', () => {
+    // Primary reliable channel for race control, gun sync & official results
+    const conn = peer.connect(code, { label: 'ctrl', reliable: true });
+    onlineState.conn = conn;
+    setupOnlineDataChannel(conn);
+
+    // Secondary low-latency unreliable channel (zero TCP head-of-line lag!) for 45Hz sprint updates
+    const fastConn = peer.connect(code, { label: 'fast', reliable: false });
+    onlineState.fastConn = fastConn;
+    bindFastChannel(fastConn);
+  });
+
+  peer.on('error', () => {
+    document.getElementById('online-status-text').textContent = `Could not reach ${code}. Check the code and retry.`;
+    document.getElementById('online-conn-badge').textContent = 'Failed';
+  });
+}
+
+function bindFastChannel(fastConn) {
+  fastConn.on('data', (msg) => {
+    if (!msg || msg.type !== 'S') return;
+    if (typeof msg.q === 'number' && msg.q < onlineState.lastSeqReceived) return;
+    onlineState.lastSeqReceived = msg.q || 0;
+    onlineState.remoteSnapshot = {
+      dist: msg.d,
+      speed: msg.v,
+      stridePhase: msg.p,
+      jumpY: msg.j,
+      dipLean: msg.l,
+      receivedAt: performance.now()
+    };
+  });
+}
+
+function setupOnlineDataChannel(conn) {
+  conn.on('open', () => {
+    onlineState.connected = true;
+    document.getElementById('online-conn-badge').textContent = 'Connected ✓';
+    document.getElementById('online-conn-badge').className = 'text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400/50';
+    document.getElementById('online-status-text').textContent = `Connected in Room ${onlineState.roomCode}! Press Enter Stadium & Race when ready.`;
+
+    startPingLoop();
+    sendOnlineReliable({
+      type: 'HELLO',
+      name: playerProfile.p1Name,
+      athleteId: selectedAthlete.id,
+      eventId: activeEvent.id,
+      weatherId: activeWeatherId,
+      compLevel: activeCompLevel
+    });
+    updateMultiplayerHUDState();
+    updateLobbyMatchupUI();
+    showToast(`🌐 Connected to Room ${onlineState.roomCode}!`);
+  });
+
+  conn.on('data', (msg) => {
+    if (!msg || typeof msg !== 'object') return;
+
+    if (msg.type === 'PING') {
+      sendOnlineReliable({ type: 'PONG', t0: msg.t0, hostNow: performance.now() });
+    } else if (msg.type === 'PONG') {
+      const now = performance.now();
+      const rtt = Math.max(2, now - (msg.t0 || now));
+      onlineState.rttMs = onlineState.rttMs * 0.6 + rtt * 0.4;
+      if (!onlineState.isHost && typeof msg.hostNow === 'number') {
+        const estimatedHostNow = msg.hostNow + rtt * 0.5;
+        const sampleOffset = estimatedHostNow - now;
+        onlineState.clockOffsetMs = onlineState.clockOffsetMs === 0
+          ? sampleOffset
+          : (onlineState.clockOffsetMs * 0.7 + sampleOffset * 0.3);
+      }
+      updateLobbyMatchupUI();
+    } else if (msg.type === 'HELLO' || msg.type === 'HELLO_ACK') {
+      if (msg.name) onlineState.remoteName = msg.name;
+      if (msg.athleteId) onlineState.remoteAthleteId = msg.athleteId;
+      if (!onlineState.isHost && msg.eventId) {
+        const ev = EVENTS.find(e => e.id === msg.eventId);
+        if (ev) activeEvent = ev;
+        if (msg.weatherId) applyStadiumWeather(msg.weatherId);
+        if (msg.compLevel) activeCompLevel = msg.compLevel;
+        populateMultiplayerQuickSelectors();
+        renderEventGrid();
+        renderCompLevelUI();
+        updateFooterSummary();
+      }
+      if (msg.type === 'HELLO') {
+        sendOnlineReliable({ type: 'HELLO_ACK', name: playerProfile.p1Name, athleteId: selectedAthlete.id });
+      }
+      updateMultiplayerHUDState();
+      updateLobbyMatchupUI();
+    } else if (msg.type === 'NAME_UPDATE') {
+      if (msg.name) onlineState.remoteName = msg.name;
+      if (msg.athleteId) onlineState.remoteAthleteId = msg.athleteId;
+      updateMultiplayerHUDState();
+      updateLobbyMatchupUI();
+      if (player2Runner && msg.name) {
+        player2Runner.customName = msg.name;
+        updateRunnerJerseyKit(player2Runner.mesh, player2Runner.athlete, msg.name);
+      }
+    } else if (msg.type === 'LAUNCH_RACE') {
+      if (msg.eventId) {
+        const ev = EVENTS.find(e => e.id === msg.eventId);
+        if (ev) activeEvent = ev;
+      }
+      if (msg.weatherId) applyStadiumWeather(msg.weatherId);
+      if (msg.hostAthleteId) onlineState.remoteAthleteId = msg.hostAthleteId;
+      if (msg.hostName) onlineState.remoteName = msg.hostName;
+      document.getElementById('setup-modal').classList.add('hidden');
+      document.getElementById('results-modal').classList.add('hidden');
+      setupRaceScene();
+    } else if (msg.type === 'GUN_SCHEDULE') {
+      if (raceState === 'IDLE') {
+        scheduleSynchronizedGun(msg.marksAtSynced, msg.setAtSynced, msg.gunAtSynced);
+      }
+    } else if (msg.type === 'FALSE_START') {
+      // Synchronized WASTED cutscene when remote opponent false-starts!
+      if (raceState !== 'FALSE_START') {
+        triggerFalseStart(player2Runner || playerRunner, true);
+      }
+    } else if (msg.type === 'FINISH_REPORT') {
+      if (player2Runner) {
+        player2Runner.finishTime = msg.finishTime;
+        player2Runner.reactionTime = msg.reactionTime || player2Runner.reactionTime;
+        player2Runner.remotePeakCps = msg.peakCps || 0;
+        if (playerRunner && playerRunner.finishTime !== null && raceState === 'RUNNING') {
+          finishRace();
+        }
+      }
+    }
+  });
+
+  conn.on('close', () => {
+    onlineState.connected = false;
+    clearInterval(onlineState.pingTimer);
+    document.getElementById('online-conn-badge').textContent = 'Disconnected';
+    updateMultiplayerHUDState();
+    updateLobbyMatchupUI();
+    showToast('Online opponent disconnected.');
+  });
+}
+
+function sendOnlineReliable(payload) {
+  if (gameMode === 'ONLINE' && onlineState.connected && onlineState.conn && onlineState.conn.open) {
+    try { onlineState.conn.send(payload); } catch {}
+  }
+}
+
+function sendOnlineFastState(payload) {
+  if (gameMode !== 'ONLINE' || !onlineState.connected) return;
+  const ch = (onlineState.fastConn && onlineState.fastConn.open) ? onlineState.fastConn : onlineState.conn;
+  if (ch && ch.open) {
+    try { ch.send(payload); } catch {}
   }
 }
 
@@ -2844,14 +3194,14 @@ function createContactShadowTexture() {
 
 function createMinecraftNametagSprite(athlete, prefix = '') {
   const c = document.createElement('canvas');
-  c.width = 340; c.height = 64;
+  c.width = 360; c.height = 64;
   const ctx = c.getContext('2d');
-  const label = prefix ? `${prefix} • ${athlete.name}` : athlete.name;
+  const label = prefix ? `${prefix} (${athlete.name.split(' ').pop()})` : athlete.name;
   ctx.font = '800 21px Inter, sans-serif';
   const textW = Math.ceil(ctx.measureText(label).width);
-  const boxW = Math.min(332, textW + 28);
+  const boxW = Math.min(352, textW + 28);
   const boxH = 38;
-  ctx.fillStyle = prefix ? 'rgba(2, 132, 199, 0.78)' : 'rgba(0, 0, 0, 0.56)';
+  ctx.fillStyle = prefix ? 'rgba(2, 132, 199, 0.82)' : 'rgba(0, 0, 0, 0.56)';
   ctx.fillRect((c.width - boxW) / 2, (c.height - boxH) / 2, boxW, boxH);
 
   ctx.textAlign = 'center';
@@ -2864,7 +3214,7 @@ function createMinecraftNametagSprite(athlete, prefix = '') {
   const tex = new THREE.CanvasTexture(c);
   tex.minFilter = THREE.LinearFilter;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false }));
-  sprite.scale.set(1.28, 0.244, 1);
+  sprite.scale.set(1.32, 0.244, 1);
   sprite.position.set(0, 2.02, 0);
   return sprite;
 }
@@ -3079,8 +3429,7 @@ function createRunnerMesh(athlete, isPlayer, isOfficial = false, humanTag = '') 
   };
   return root;
 }
-
-function updateRunnerJerseyKit(mesh, athlete) {
+function updateRunnerJerseyKit(mesh, athlete, customPrefix = '') {
   const skinHexPalette = ['#8d5524', '#6f401a', '#c68642', '#d9a77e', '#523018', '#9e6231'];
   const skinHex = skinHexPalette[athlete.id % skinHexPalette.length];
   const jerseyTexData = createNationalJerseyTexture(athlete, skinHex);
@@ -3091,7 +3440,7 @@ function updateRunnerJerseyKit(mesh, athlete) {
   mesh.userData.trimMat.color.set(jerseyTexData.kit.shortsStripe);
   if (mesh.userData.nametagSprite) {
     mesh.remove(mesh.userData.nametagSprite);
-    const newTag = createMinecraftNametagSprite(athlete);
+    const newTag = createMinecraftNametagSprite(athlete, customPrefix);
     mesh.add(newTag);
     mesh.userData.nametagSprite = newTag;
   }
@@ -3102,6 +3451,7 @@ function updateRunnerJerseyKit(mesh, athlete) {
 // ============================================================================
 let raceState = 'IDLE'; // IDLE | MARKS | SET | FALSE_START | RUNNING | FINISHED | REPLAY
 let raceTime = 0;
+let gunStartedSyncedMs = 0;
 let statePhaseTime = 0;
 let startMarksTimer = null, startGunTimer = null, falseStartTimer = null, falseStartBarTimer = null;
 let falseStartCutscene = null;
@@ -3336,6 +3686,8 @@ function setupRaceScene() {
   peakCps = 0; p2PeakCps = 0;
   cpsSamples = [];
   replayBuffer = [];
+  onlineState.remoteSnapshot = null;
+  onlineState.lastSeqReceived = -1;
   lastStepSide = null; p2LastStepSide = null;
   cameraSmoothY = null; cameraSmoothLook = null; cameraSmoothHeading = null;
   p2CameraSmoothY = null; p2CameraSmoothLook = null; p2CameraSmoothHeading = null;
@@ -3387,7 +3739,11 @@ function setupRaceScene() {
   runners = fieldAthletes.map((ath, laneIdx) => {
     const isPlayer = laneIdx === p1Lane;
     const isHumanP2 = (laneIdx === p2Lane) && (gameMode === 'LOCAL_2P' || (gameMode === 'ONLINE' && onlineState.connected));
-    const humanTag = isHumanP2 ? (gameMode === 'LOCAL_2P' ? 'P2' : 'ONLINE') : '';
+    const humanTag = isPlayer
+      ? playerProfile.p1Name
+      : isHumanP2
+        ? (gameMode === 'LOCAL_2P' ? playerProfile.p2Name : (onlineState.remoteName || 'Opponent'))
+        : '';
 
     const mesh = createRunnerMesh(ath, isPlayer, false, humanTag);
     mesh.userData.baton.visible = activeEvent.isRelay;
@@ -3414,6 +3770,7 @@ function setupRaceScene() {
 
     const rObj = {
       athlete: ath,
+      customName: humanTag,
       relaySquad: aiSquad,
       lane: laneIdx,
       isPlayer,
@@ -3425,7 +3782,7 @@ function setupRaceScene() {
       dist: 0, speed: 0, timeSinceStart: 0,
       currentLean: 0, smoothHeading: tf.heading, stridePhase: Math.PI * 0.5,
       lactic: 1.2, peakLactic: 1.2, fatigue: 0,
-      reactionTime: null, finishTime: null,
+      reactionTime: null, finishTime: null, remotePeakCps: 0,
       nextHurdleIdx: 0, jumpY: 0, jumpVel: 0,
       hasDipped: false, dipTimer: 0, dipLean: 0, dipReach: 0, dipOptimal: false,
       currentLeg: 1, batonPassedThisZone: false,
@@ -3576,75 +3933,71 @@ function buildAiPaceProfile(distance, targetFinishTime, reactionTime, style) {
   const rawSpeeds = new Array(steps + 1);
   for (let i = 0; i <= steps; i++) {
     const t = i * dt;
-    const u = t / runDur;
-    const drive = t === 0 ? 0 : (blockLaunchImpulse + (1 - blockLaunchImpulse) * (1 - Math.exp(-t / accelTau)));
-    const lateFade = u > 0.72 ? (1 - fadeRate * ((u - 0.72) / 0.28)) : 1.0;
-    rawSpeeds[i] = Math.max(0.05, drive * lateFade);
-  }
-
-  let rawDist = 0;
-  const cumRaw = new Array(steps + 1);
-  cumRaw[0] = 0;
-  for (let i = 1; i <= steps; i++) {
-    rawDist += 0.5 * (rawSpeeds[i - 1] + rawSpeeds[i]) * dt;
-    cumRaw[i] = rawDist;
-  }
-  const scale = distance / Math.max(0.001, rawDist);
-  return { runDur, steps, dt, speeds: rawSpeeds.map(v => v * scale), dists: cumRaw.map(d => d * scale) };
-}
-
-function sampleAiPaceProfile(profile, tRun) {
-  if (tRun <= 0) return { idealDist: 0, idealSpeed: 0 };
-  if (tRun >= profile.runDur) {
-    const endSpeed = profile.speeds[profile.steps];
-    return { idealDist: profile.dists[profile.steps] + (tRun - profile.runDur) * endSpeed, idealSpeed: endSpeed };
-  }
-  const fIdx = tRun / profile.dt;
-  const i0 = Math.floor(fIdx);
-  const i1 = Math.min(profile.steps, i0 + 1);
-  const frac = fIdx - i0;
-  return {
-    idealDist: profile.dists[i0] + (profile.dists[i1] - profile.dists[i0]) * frac,
-    idealSpeed: profile.speeds[i0] + (profile.speeds[i1] - profile.speeds[i0]) * frac
-  };
-}
-
-function startRaceSequence(fromNetwork = false) {
+function scheduleSynchronizedGun(marksAtSynced, setAtSynced, gunAtSynced) {
   if (raceState !== 'IDLE') return;
-  if (!fromNetwork && gameMode === 'ONLINE' && onlineState.connected) {
-    sendOnlineMessage({ type: 'GUN_SEQUENCE' });
-  }
+  clearTimeout(startMarksTimer);
+  clearTimeout(startGunTimer);
 
   AudioFX.init();
   AudioFX.setCrowdIntensity(0.35);
   document.getElementById('block-prompt').classList.add('hidden');
 
-  raceState = 'MARKS';
-  statePhaseTime = 0;
-  showBanner('ON YOUR MARKS', 'Keep holding BOTH buttons until the gun!');
-  AudioFX.playCue('D4');
+  const nowSynced = getSyncedNow();
+  const marksDelay = Math.max(0, marksAtSynced - nowSynced);
+  const setDelay = Math.max(marksDelay + 200, setAtSynced - nowSynced);
 
-  startMarksTimer = setTimeout(() => {
+  const enterMarks = () => {
+    if (raceState !== 'IDLE' && raceState !== 'MARKS') return;
+    raceState = 'MARKS';
+    statePhaseTime = 0;
+    showBanner('ON YOUR MARKS', 'Keep holding BOTH buttons until the gun!');
+    AudioFX.playCue('D4');
+  };
+
+  if (marksDelay <= 10) enterMarks();
+  else startMarksTimer = setTimeout(enterMarks, marksDelay);
+
+  startGunTimer = setTimeout(() => {
     if (raceState !== 'MARKS') return;
     raceState = 'SET';
     statePhaseTime = 0;
     showBanner('SET...', 'Hold steady — do NOT release before the gun!');
     AudioFX.playCue('A4');
-    AudioFX.setCrowdIntensity(0.15); // Dramatic stadium hush right before gun
+    AudioFX.setCrowdIntensity(0.15);
 
+    const remainingToGun = Math.max(150, gunAtSynced - getSyncedNow());
     startGunTimer = setTimeout(() => {
       if (raceState !== 'SET') return;
       raceState = 'RUNNING';
-      raceTime = 0;
+      gunStartedSyncedMs = gunAtSynced;
+      raceTime = Math.max(0, (getSyncedNow() - gunStartedSyncedMs) / 1000);
       statePhaseTime = 0;
       AudioFX.playGun();
       AudioFX.setCrowdIntensity(0.75);
       showBanner('GO!', '', 750);
-    }, 950 + Math.random() * 900);
-  }, 1200);
+    }, remainingToGun);
+  }, setDelay);
 }
 
-function triggerFalseStart(offenderRunner = null) {
+function startRaceSequence(fromNetwork = false) {
+  if (raceState !== 'IDLE') return;
+  const nowSynced = getSyncedNow();
+  const marksAtSynced = nowSynced + (gameMode === 'ONLINE' && onlineState.connected ? 180 : 0);
+  const setAtSynced = marksAtSynced + 1200;
+  const gunAtSynced = setAtSynced + 950 + Math.random() * 850;
+
+  if (!fromNetwork && gameMode === 'ONLINE' && onlineState.connected) {
+    sendOnlineReliable({
+      type: 'GUN_SCHEDULE',
+      marksAtSynced,
+      setAtSynced,
+      gunAtSynced
+    });
+  }
+  scheduleSynchronizedGun(marksAtSynced, setAtSynced, gunAtSynced);
+}
+
+function triggerFalseStart(offenderRunner = null, fromNetwork = false) {
   if (raceState === 'FALSE_START') return;
   clearTimeout(startMarksTimer);
   clearTimeout(startGunTimer);
@@ -3652,7 +4005,9 @@ function triggerFalseStart(offenderRunner = null) {
   clearTimeout(falseStartBarTimer);
 
   const offender = offenderRunner || playerRunner;
-  if (gameMode === 'ONLINE') sendOnlineMessage({ type: 'FALSE_START' });
+  if (!fromNetwork && gameMode === 'ONLINE' && onlineState.connected) {
+    sendOnlineReliable({ type: 'FALSE_START' });
+  }
 
   raceState = 'FALSE_START';
   holdState.L = false; holdState.R = false;
@@ -3684,12 +4039,14 @@ function triggerFalseStart(offenderRunner = null) {
     escortExitVec: new THREE.Vector3(sideX * 5.2, 0, sideZ * 5.2)
   };
 
+  const offenderLabel = offender.customName || offender.athlete.name;
+
   falseStartBarTimer = setTimeout(() => {
     if (raceState !== 'FALSE_START') return;
     document.body.classList.add('wasted-active');
-    document.getElementById('wasted-sub').textContent = `${offender.athlete.name} — False Start • Escorted Off Track`;
+    document.getElementById('wasted-sub').textContent = `${offenderLabel} — False Start • Race Aborted & Resetting Blocks`;
     document.getElementById('wasted-overlay').classList.remove('hidden');
-  }, 550);
+  }, 450);
 
   falseStartTimer = setTimeout(() => {
     setupRaceScene();
@@ -4046,7 +4403,12 @@ function updateSimulation(dt) {
     return;
   }
 
-  raceTime += dt;
+  // Use synchronized clock so both online devices show the exact same elapsed raceTime
+  if (gameMode === 'ONLINE' && onlineState.connected && gunStartedSyncedMs > 0) {
+    raceTime = Math.max(0, (getSyncedNow() - gunStartedSyncedMs) / 1000);
+  } else {
+    raceTime += dt;
+  }
 
   // Crowd roar crescendos in final 35 meters
   if (playerRunner) {
@@ -4063,17 +4425,18 @@ function updateSimulation(dt) {
   p2CurrentCps = p2TapTimestamps.reduce((sum, item) => sum + item.weight, 0);
   if (p2CurrentCps > p2PeakCps) p2PeakCps = p2CurrentCps;
 
-  // Send 30Hz Online State Packet
-  if (gameMode === 'ONLINE' && onlineState.connected && playerRunner && nowMs - onlineState.lastSendTime > 32) {
+  // Send 45Hz (~22ms) compact state packet over unreliable low-latency WebRTC channel
+  if (gameMode === 'ONLINE' && onlineState.connected && playerRunner && nowMs - onlineState.lastSendTime >= 22) {
     onlineState.lastSendTime = nowMs;
-    sendOnlineMessage({
-      type: 'STATE',
-      dist: playerRunner.dist,
-      speed: playerRunner.speed,
-      stridePhase: playerRunner.stridePhase,
-      jumpY: playerRunner.jumpY,
-      dipLean: playerRunner.dipLean,
-      finishTime: playerRunner.finishTime
+    onlineState.seqCounter++;
+    sendOnlineFastState({
+      type: 'S',
+      q: onlineState.seqCounter,
+      d: Number(playerRunner.dist.toFixed(3)),
+      v: Number(playerRunner.speed.toFixed(3)),
+      p: Number(playerRunner.stridePhase.toFixed(2)),
+      j: Number(playerRunner.jumpY.toFixed(2)),
+      l: Number(playerRunner.dipLean.toFixed(2))
     });
   }
 
@@ -4112,13 +4475,27 @@ function updateSimulation(dt) {
       stepHumanRunnerPhysics(r, currentCps, dt);
     } else if (r.isLocalP2) {
       stepHumanRunnerPhysics(r, p2CurrentCps, dt);
-    } else if (r.isOnlineRemote && onlineState.remoteSnapshot) {
+    } else if (r.isOnlineRemote) {
+      // Smooth 60fps Dead-Reckoning Velocity Extrapolation + Latency Compensation
       const snap = onlineState.remoteSnapshot;
-      r.dist += (snap.dist - r.dist) * 0.35;
-      r.speed = snap.speed || r.speed;
-      r.jumpY = snap.jumpY || 0;
-      r.dipLean = snap.dipLean || 0;
-      if (snap.finishTime && r.finishTime === null) r.finishTime = snap.finishTime;
+      if (snap) {
+        if (r.reactionTime === null && (snap.dist > 0.05 || snap.speed > 0.5)) {
+          r.reactionTime = Math.max(0.08, raceTime - (onlineState.rttMs * 0.0005));
+          r.timeSinceStart = 0;
+          spawnBlockBurst(r, false);
+        }
+        const packetAgeSec = Math.min(0.25, Math.max(0, (nowMs - snap.receivedAt) / 1000));
+        const oneWayLatencySec = Math.min(0.15, (onlineState.rttMs * 0.5) / 1000);
+        const predictedDist = snap.dist + snap.speed * (packetAgeSec + oneWayLatencySec);
+
+        r.speed = snap.speed;
+        r.dist += r.speed * dt;
+        const blend = 1 - Math.exp(-16 * dt);
+        r.dist += (predictedDist - r.dist) * blend;
+        r.jumpY = snap.jumpY || 0;
+        r.dipLean = snap.dipLean || 0;
+        if (r.reactionTime !== null) r.timeSinceStart += dt;
+      }
       updateRunner3D(r, dt);
       continue;
     } else {
@@ -4188,17 +4565,26 @@ function updateSimulation(dt) {
     }
 
     // Check finish line crossing
-    if (r.dist + r.dipReach >= activeEvent.distance) {
+    if (!r.isOnlineRemote && r.dist + r.dipReach >= activeEvent.distance) {
       const overshoot = (r.dist + r.dipReach) - activeEvent.distance;
       const timeBack = r.speed > 0.5 ? overshoot / r.speed : 0;
       r.finishTime = Math.max(0.01, raceTime - timeBack);
       finishedCount++;
 
+      if (r.isPlayer && gameMode === 'ONLINE' && onlineState.connected) {
+        sendOnlineReliable({
+          type: 'FINISH_REPORT',
+          finishTime: r.finishTime,
+          reactionTime: r.reactionTime || 0.14,
+          peakCps
+        });
+      }
+
       if (r.isPlayer || r.isLocalP2) {
         AudioFX.playFinish();
         const tf = getTrackTransform(activeEvent, r.lane, activeEvent.distance);
         spawnPodiumConfetti(tf);
-        const tag = r.isLocalP2 ? 'P2 FINISH!' : 'FINISH!';
+        const tag = r.isLocalP2 ? `${playerProfile.p2Name} FINISH!` : 'FINISH!';
         showBanner(tag, `${r.finishTime.toFixed(2)}s`, 1600);
       }
     }
@@ -4212,8 +4598,9 @@ function updateSimulation(dt) {
   })));
   if (replayBuffer.length > 110) replayBuffer.shift();
 
-  const humanDone = playerRunner && playerRunner.finishTime !== null && (!player2Runner || player2Runner.finishTime !== null || raceTime >= playerRunner.finishTime + 2.2);
-  if (humanDone && (finishedCount === runners.length || raceTime >= playerRunner.finishTime + 2.2)) {
+  const waitGrace = (gameMode === 'ONLINE' && onlineState.connected && player2Runner && player2Runner.finishTime === null) ? 3.5 : 2.2;
+  const humanDone = playerRunner && playerRunner.finishTime !== null && (!player2Runner || player2Runner.finishTime !== null || raceTime >= playerRunner.finishTime + waitGrace);
+  if (humanDone && (finishedCount === runners.length || raceTime >= playerRunner.finishTime + waitGrace)) {
     finishRace();
   }
 }
@@ -4470,7 +4857,7 @@ function updateHudStatic() {
 
   const startAth = activeEvent.isRelay ? relayLineup[0] : selectedAthlete;
   const laneNum = playerRunner ? playerRunner.lane + 1 : 4;
-  document.getElementById('hud-athlete-label').textContent = `${startAth.name} (${startAth.country}) • Lane ${laneNum}`;
+  document.getElementById('hud-athlete-label').textContent = `${playerProfile.p1Name} (${startAth.name}) • Lane ${laneNum}`;
 
   const specialBox = document.getElementById('hud-special-box');
   const actionLbl = document.getElementById('action-label');
@@ -4625,9 +5012,9 @@ function finishRace() {
   const tbody = document.getElementById('results-tbody');
   tbody.innerHTML = ranked.map((r, idx) => {
     let label = `${r.athlete.name} (${r.athlete.country})`;
-    if (r.isPlayer) label += ' ★ P1';
-    else if (r.isLocalP2) label += ' ★ P2';
-    else if (r.isOnlineRemote) label += ' 🌐 RIVAL';
+    if (r.isPlayer) label = `${playerProfile.p1Name} • ${r.athlete.name} ★`;
+    else if (r.isLocalP2) label = `${playerProfile.p2Name} • ${r.athlete.name} ★`;
+    else if (r.isOnlineRemote) label = `${onlineState.remoteName} • ${r.athlete.name} 🌐`;
     const rowCls = r.isPlayer ? 'bg-amber-500/15 font-extrabold text-amber-200' : (r.isLocalP2 || r.isOnlineRemote) ? 'bg-sky-500/15 font-extrabold text-sky-200' : 'text-slate-200';
     return `
       <tr class="${rowCls}">
@@ -4636,7 +5023,7 @@ function finishRace() {
         <td class="py-1.5">${label}</td>
         <td class="py-1.5 text-right font-mono-num">${r.finishTime.toFixed(2)}s</td>
         <td class="py-1.5 text-right font-mono-num">${(r.reactionTime || 0.145).toFixed(3)}</td>
-        <td class="py-1.5 text-right font-mono-num">${r.isPlayer ? peakCps.toFixed(1) : r.isLocalP2 ? p2PeakCps.toFixed(1) : '—'}</td>
+        <td class="py-1.5 text-right font-mono-num">${r.isPlayer ? peakCps.toFixed(1) : r.isLocalP2 ? p2PeakCps.toFixed(1) : r.isOnlineRemote ? (r.remotePeakCps || 0).toFixed(1) : '—'}</td>
       </tr>
     `;
   }).join('');
@@ -4931,13 +5318,13 @@ function renderAthleteList() {
 function updateFooterSummary() {
   const summary = document.getElementById('footer-selected-summary');
   if (gameMode === 'LOCAL_2P') {
-    summary.textContent = `2P Split-Screen: ${selectedAthlete.name} vs ${p2SelectedAthlete.name} — ${activeEvent.name}`;
+    summary.textContent = `2P Split-Screen: ${playerProfile.p1Name} (${selectedAthlete.name}) vs ${playerProfile.p2Name} (${p2SelectedAthlete.name}) — ${activeEvent.name}`;
   } else if (gameMode === 'ONLINE') {
-    summary.textContent = `Online Room (${onlineState.roomCode || 'Not Connected'}): ${selectedAthlete.name} — ${activeEvent.name}`;
+    summary.textContent = `Online Room (${onlineState.roomCode || 'Lobby'}): ${playerProfile.p1Name} (${selectedAthlete.name}) — ${activeEvent.name}`;
   } else if (activeEvent.isRelay) {
     summary.textContent = `${activeEvent.name} — ${relayLineup.slice(0, activeEvent.legs || 4).map(a => a.name.split(' ').pop()).join(' → ')}`;
   } else {
-    summary.textContent = `${selectedAthlete.name} (${selectedAthlete.country}) — ${activeEvent.name}`;
+    summary.textContent = `${playerProfile.p1Name} • ${selectedAthlete.name} (${selectedAthlete.country}) — ${activeEvent.name}`;
   }
 }
 
@@ -4958,28 +5345,74 @@ function switchSetupTab(tab) {
     tabs[k].classList.toggle('text-white', k === tab);
     tabs[k].classList.toggle('text-slate-300', k !== tab);
   });
+  if (tab === 'mp') {
+    populateMultiplayerQuickSelectors();
+    populateLocal2PSelects();
+    updateLobbyMatchupUI();
+  }
 }
-
-function bindUIEvents() {
-  document.getElementById('hud-credits-btn').addEventListener('click', () => { document.getElementById('setup-modal').classList.remove('hidden'); switchSetupTab('gacha'); });
-  document.getElementById('btn-weather').addEventListener('click', () => {
-    const idx = (WEATHER_PRESETS.findIndex(w => w.id === activeWeatherId) + 1) % WEATHER_PRESETS.length;
-    applyStadiumWeather(WEATHER_PRESETS[idx].id);
-    showToast(`Stadium Weather: ${WEATHER_PRESETS[idx].icon} ${WEATHER_PRESETS[idx].name}`);
-  });
-  document.getElementById('btn-camera').addEventListener('click', () => { camModeIdx = (camModeIdx + 1) % CAM_MODES.length; updateCameraLabel(); });
-  document.getElementById('btn-sound').addEventListener('click', (e) => { AudioFX.enabled = !AudioFX.enabled; e.currentTarget.textContent = AudioFX.enabled ? '🔊' : '🔇'; });
-  document.getElementById('btn-menu').addEventListener('click', () => { document.getElementById('setup-modal').classList.remove('hidden'); switchSetupTab('race'); });
-  document.getElementById('close-setup').addEventListener('click', () => document.getElementById('setup-modal').classList.add('hidden'));
-
-  document.getElementById('tab-race-setup').addEventListener('click', () => switchSetupTab('race'));
-  document.getElementById('tab-multiplayer').addEventListener('click', () => switchSetupTab('mp'));
-  document.getElementById('tab-gacha-scout').addEventListener('click', () => switchSetupTab('gacha'));
-
-  // Multiplayer Mode Selectors
+  // Multiplayer Mode Selectors & Custom Player Names
   document.getElementById('mp-select-solo').addEventListener('click', () => setGameMode('SOLO'));
   document.getElementById('mp-select-local2p').addEventListener('click', () => setGameMode('LOCAL_2P'));
   document.getElementById('mp-select-online').addEventListener('click', () => setGameMode('ONLINE'));
+
+  const syncP1Name = (newName) => {
+    const cleaned = (newName || '').trim() || 'Player 1';
+    playerProfile.p1Name = cleaned;
+    savePlayerProfile();
+    const d1 = document.getElementById('player-display-name');
+    const l1 = document.getElementById('p1-local-name');
+    if (d1 && d1.value !== cleaned) d1.value = cleaned;
+    if (l1 && l1.value !== cleaned) l1.value = cleaned;
+    updateMultiplayerHUDState();
+    updateLobbyMatchupUI();
+    updateFooterSummary();
+    if (playerRunner) {
+      playerRunner.customName = cleaned;
+      updateRunnerJerseyKit(playerRunner.mesh, playerRunner.athlete, cleaned);
+    }
+    if (gameMode === 'ONLINE' && onlineState.connected) {
+      sendOnlineReliable({ type: 'NAME_UPDATE', name: cleaned, athleteId: selectedAthlete.id });
+    }
+  };
+
+  document.getElementById('player-display-name').addEventListener('input', (e) => syncP1Name(e.target.value));
+  document.getElementById('p1-local-name').addEventListener('input', (e) => syncP1Name(e.target.value));
+  document.getElementById('p2-local-name').addEventListener('input', (e) => {
+    const cleaned = (e.target.value || '').trim() || 'Player 2';
+    playerProfile.p2Name = cleaned;
+    savePlayerProfile();
+    updateMultiplayerHUDState();
+    updateFooterSummary();
+    if (player2Runner && gameMode === 'LOCAL_2P') {
+      player2Runner.customName = cleaned;
+      updateRunnerJerseyKit(player2Runner.mesh, player2Runner.athlete, cleaned);
+    }
+  });
+
+  document.getElementById('mp-quick-event').addEventListener('change', (e) => {
+    const found = EVENTS.find(ev => ev.id === e.target.value);
+    if (found) {
+      activeEvent = found;
+      renderEventGrid();
+      renderRelayLineupPanel();
+      renderAthleteList();
+      updateFooterSummary();
+    }
+  });
+  document.getElementById('mp-quick-athlete').addEventListener('change', (e) => {
+    const ath = ATHLETES.find(a => a.id === Number(e.target.value));
+    if (ath) {
+      selectedAthlete = ath;
+      renderAthleteList();
+      updateAthleteInspector(ath);
+      updateLobbyMatchupUI();
+      updateFooterSummary();
+      if (gameMode === 'ONLINE' && onlineState.connected) {
+        sendOnlineReliable({ type: 'NAME_UPDATE', name: playerProfile.p1Name, athleteId: selectedAthlete.id });
+      }
+    }
+  });
 
   document.getElementById('p1-local-select').addEventListener('change', (e) => {
     const a = ATHLETES.find(x => x.id === Number(e.target.value));
@@ -5033,14 +5466,31 @@ function bindUIEvents() {
 
   document.getElementById('btn-launch-race').addEventListener('click', () => {
     if (gameMode === 'ONLINE' && onlineState.connected) {
-      sendOnlineMessage({
+      sendOnlineReliable({
         type: 'LAUNCH_RACE',
         eventId: activeEvent.id,
         weatherId: activeWeatherId,
-        hostAthleteId: selectedAthlete.id
+        hostAthleteId: selectedAthlete.id,
+        hostName: playerProfile.p1Name
       });
     }
     document.getElementById('setup-modal').classList.add('hidden');
+    document.getElementById('results-modal').classList.add('hidden');
+    setupRaceScene();
+  });
+
+  document.getElementById('btn-res-replay').addEventListener('click', triggerPhotoFinishReplay);
+  document.getElementById('btn-res-setup').addEventListener('click', () => { document.getElementById('results-modal').classList.add('hidden'); document.getElementById('setup-modal').classList.remove('hidden'); });
+  document.getElementById('btn-res-rematch').addEventListener('click', () => {
+    if (gameMode === 'ONLINE' && onlineState.connected) {
+      sendOnlineReliable({
+        type: 'LAUNCH_RACE',
+        eventId: activeEvent.id,
+        weatherId: activeWeatherId,
+        hostAthleteId: selectedAthlete.id,
+        hostName: playerProfile.p1Name
+      });
+    }
     document.getElementById('results-modal').classList.add('hidden');
     setupRaceScene();
   });
@@ -5142,6 +5592,8 @@ window.onload = function () {
   renderRelayLineupPanel();
   renderTrackCosmeticGrid();
   renderAthleteList();
+  populateMultiplayerQuickSelectors();
+  populateLocal2PSelects();
   updateAthleteInspector(selectedAthlete);
   updateFooterSummary();
   bindUIEvents();
