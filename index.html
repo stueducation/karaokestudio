@@ -1714,137 +1714,6 @@ function sendOnlineFastState(payload) {
   }
 }
 
-function initOnlineHostRoom() {
-  if (typeof Peer === 'undefined') {
-    showToast('WebRTC PeerJS unavailable offline — try Local 2P Split-Screen!');
-    return;
-  }
-  try { onlineState.peer?.destroy(); } catch {}
-  const suffix = Math.floor(100 + Math.random() * 899);
-  const code = `APEX-${suffix}`;
-  onlineState.roomCode = code;
-  onlineState.isHost = true;
-  onlineState.connected = false;
-
-  document.getElementById('host-code-box').classList.remove('hidden');
-  document.getElementById('host-room-code').textContent = code;
-  document.getElementById('online-status-text').textContent = `Creating room ${code}... Share this code with your opponent.`;
-  document.getElementById('online-conn-badge').textContent = 'Waiting...';
-
-  const peer = new Peer(code);
-  onlineState.peer = peer;
-
-  peer.on('open', () => {
-    document.getElementById('online-status-text').textContent = `Room ${code} open! Waiting for friend to join...`;
-  });
-
-  peer.on('connection', (conn) => {
-    onlineState.conn = conn;
-    setupOnlineDataChannel(conn);
-  });
-
-  peer.on('error', (err) => {
-    document.getElementById('online-status-text').textContent = `Connection issue (${err.type || 'network'}). You can retry or play Local 2P.`;
-  });
-}
-
-function joinOnlineRoom(rawCode) {
-  const code = (rawCode || '').trim().toUpperCase();
-  if (!code) { showToast('Enter a valid room code (e.g. APEX-742)'); return; }
-  if (typeof Peer === 'undefined') {
-    showToast('WebRTC PeerJS unavailable offline — try Local 2P Split-Screen!');
-    return;
-  }
-  try { onlineState.peer?.destroy(); } catch {}
-  onlineState.roomCode = code;
-  onlineState.isHost = false;
-  onlineState.connected = false;
-
-  document.getElementById('online-status-text').textContent = `Connecting to ${code}...`;
-  document.getElementById('online-conn-badge').textContent = 'Connecting...';
-
-  const peer = new Peer();
-  onlineState.peer = peer;
-
-  peer.on('open', () => {
-    const conn = peer.connect(code, { reliable: true });
-    onlineState.conn = conn;
-    setupOnlineDataChannel(conn);
-  });
-
-  peer.on('error', () => {
-    document.getElementById('online-status-text').textContent = `Could not reach ${code}. Verify code or try Local 2P.`;
-    document.getElementById('online-conn-badge').textContent = 'Failed';
-  });
-}
-
-function setupOnlineDataChannel(conn) {
-  conn.on('open', () => {
-    onlineState.connected = true;
-    document.getElementById('online-conn-badge').textContent = 'Connected ✓';
-    document.getElementById('online-conn-badge').className = 'text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400/50';
-    document.getElementById('online-status-text').textContent = `Connected to ${onlineState.roomCode}! Pick your athlete and press Enter Stadium & Race.`;
-    updateMultiplayerHUDState();
-    showToast(`🌐 Connected to Online Room ${onlineState.roomCode}!`);
-
-    conn.send({
-      type: 'HELLO',
-      athleteId: selectedAthlete.id,
-      eventId: activeEvent.id,
-      weatherId: activeWeatherId,
-      compLevel: activeCompLevel
-    });
-  });
-
-  conn.on('data', (msg) => {
-    if (!msg || typeof msg !== 'object') return;
-    if (msg.type === 'HELLO') {
-      onlineState.remoteAthleteId = msg.athleteId || onlineState.remoteAthleteId;
-      if (!onlineState.isHost && msg.eventId) {
-        const ev = EVENTS.find(e => e.id === msg.eventId);
-        if (ev) activeEvent = ev;
-        if (msg.weatherId) applyStadiumWeather(msg.weatherId);
-        if (msg.compLevel) activeCompLevel = msg.compLevel;
-        renderEventGrid();
-        renderCompLevelUI();
-        updateFooterSummary();
-      }
-      conn.send({ type: 'HELLO_ACK', athleteId: selectedAthlete.id });
-    } else if (msg.type === 'HELLO_ACK') {
-      onlineState.remoteAthleteId = msg.athleteId || onlineState.remoteAthleteId;
-    } else if (msg.type === 'LAUNCH_RACE') {
-      if (msg.eventId) {
-        const ev = EVENTS.find(e => e.id === msg.eventId);
-        if (ev) activeEvent = ev;
-      }
-      if (msg.weatherId) applyStadiumWeather(msg.weatherId);
-      if (msg.hostAthleteId) onlineState.remoteAthleteId = msg.hostAthleteId;
-      document.getElementById('setup-modal').classList.add('hidden');
-      document.getElementById('results-modal').classList.add('hidden');
-      setupRaceScene();
-    } else if (msg.type === 'GUN_SEQUENCE') {
-      if (raceState === 'IDLE') startRaceSequence(true);
-    } else if (msg.type === 'STATE') {
-      onlineState.remoteSnapshot = msg;
-    } else if (msg.type === 'FALSE_START') {
-      showToast('⚠️ Online Opponent False Started!');
-    }
-  });
-
-  conn.on('close', () => {
-    onlineState.connected = false;
-    document.getElementById('online-conn-badge').textContent = 'Disconnected';
-    updateMultiplayerHUDState();
-    showToast('Online opponent disconnected.');
-  });
-}
-
-function sendOnlineMessage(payload) {
-  if (gameMode === 'ONLINE' && onlineState.connected && onlineState.conn && onlineState.conn.open) {
-    try { onlineState.conn.send(payload); } catch {}
-  }
-}
-
 // ============================================================================
 // 4. WORLD ATHLETICS 400M OUTDOOR & 200M BANKED INDOOR TRACK GEOMETRY
 // ============================================================================
@@ -3933,6 +3802,49 @@ function buildAiPaceProfile(distance, targetFinishTime, reactionTime, style) {
   const rawSpeeds = new Array(steps + 1);
   for (let i = 0; i <= steps; i++) {
     const t = i * dt;
+    const u = t / runDur;
+    const drive = t === 0 ? 0 : (blockLaunchImpulse + (1 - blockLaunchImpulse) * (1 - Math.exp(-t / accelTau)));
+    const lateFade = u > 0.72 ? (1 - fadeRate * ((u - 0.72) / 0.28)) : 1.0;
+    rawSpeeds[i] = Math.max(0.05, drive * lateFade);
+  }
+
+  let rawDist = 0;
+  const cumRaw = new Array(steps + 1);
+  cumRaw[0] = 0;
+  for (let i = 1; i <= steps; i++) {
+    rawDist += 0.5 * (rawSpeeds[i - 1] + rawSpeeds[i]) * dt;
+    cumRaw[i] = rawDist;
+  }
+
+  const scale = distance / Math.max(0.001, rawDist);
+  return {
+    runDur,
+    steps,
+    dt,
+    speeds: rawSpeeds.map(v => v * scale),
+    dists: cumRaw.map(d => d * scale)
+  };
+}
+
+function sampleAiPaceProfile(profile, tRun) {
+  if (!profile || tRun <= 0) return { idealDist: 0, idealSpeed: 0 };
+  if (tRun >= profile.runDur) {
+    const endSpeed = profile.speeds[profile.steps];
+    return {
+      idealDist: profile.dists[profile.steps] + (tRun - profile.runDur) * endSpeed,
+      idealSpeed: endSpeed
+    };
+  }
+  const fIdx = tRun / profile.dt;
+  const i0 = Math.floor(fIdx);
+  const i1 = Math.min(profile.steps, i0 + 1);
+  const frac = fIdx - i0;
+  return {
+    idealDist: profile.dists[i0] + (profile.dists[i1] - profile.dists[i0]) * frac,
+    idealSpeed: profile.speeds[i0] + (profile.speeds[i1] - profile.speeds[i0]) * frac
+  };
+}
+
 function scheduleSynchronizedGun(marksAtSynced, setAtSynced, gunAtSynced) {
   if (raceState !== 'IDLE') return;
   clearTimeout(startMarksTimer);
@@ -4806,6 +4718,24 @@ function renderSceneWithSplitScreen() {
   const w = container.clientWidth;
   const h = container.clientHeight;
 
+  if (raceState === 'FALSE_START' && falseStartCutscene) {
+    renderer.setScissorTest(false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    const p = falseStartCutscene.offender.mesh.position;
+    const heading = falseStartCutscene.heading;
+    const desired = new THREE.Vector3(
+      p.x + Math.cos(heading) * 3.4 + Math.sin(heading) * 2.8,
+      p.y + 1.85,
+      p.z - Math.sin(heading) * 3.4 + Math.cos(heading) * 2.8
+    );
+    camera.position.lerp(desired, 0.08);
+    camera.lookAt(p.x, p.y + 1.15, p.z);
+    renderer.setViewport(0, 0, w, h);
+    renderer.render(scene, camera);
+    return;
+  }
+
   if (gameMode === 'LOCAL_2P' && playerRunner && player2Runner && raceState !== 'REPLAY') {
     renderer.setScissorTest(true);
     const halfW = Math.floor(w / 2);
@@ -5351,6 +5281,41 @@ function switchSetupTab(tab) {
     updateLobbyMatchupUI();
   }
 }
+
+function bindUIEvents() {
+  // Top Broadcast HUD Controls
+  document.getElementById('hud-credits-btn').addEventListener('click', () => {
+    document.getElementById('setup-modal').classList.remove('hidden');
+    switchSetupTab('gacha');
+  });
+  document.getElementById('btn-weather').addEventListener('click', () => {
+    const idx = WEATHER_PRESETS.findIndex(w => w.id === activeWeatherId);
+    const next = WEATHER_PRESETS[(idx + 1) % WEATHER_PRESETS.length];
+    applyStadiumWeather(next.id);
+    showToast(`${next.icon} Stadium Weather: ${next.name}`);
+  });
+  document.getElementById('btn-camera').addEventListener('click', () => {
+    camModeIdx = (camModeIdx + 1) % CAM_MODES.length;
+    updateCameraLabel();
+  });
+  document.getElementById('btn-sound').addEventListener('click', (e) => {
+    AudioFX.enabled = !AudioFX.enabled;
+    e.currentTarget.textContent = AudioFX.enabled ? '🔊' : '🔇';
+    if (!AudioFX.enabled) AudioFX.setCrowdIntensity(0);
+  });
+  document.getElementById('btn-menu').addEventListener('click', () => {
+    document.getElementById('setup-modal').classList.remove('hidden');
+    switchSetupTab('race');
+  });
+  document.getElementById('close-setup').addEventListener('click', () => {
+    document.getElementById('setup-modal').classList.add('hidden');
+  });
+
+  // Setup Modal Navigation Tabs
+  document.getElementById('tab-race-setup').addEventListener('click', () => switchSetupTab('race'));
+  document.getElementById('tab-multiplayer').addEventListener('click', () => switchSetupTab('mp'));
+  document.getElementById('tab-gacha-scout').addEventListener('click', () => switchSetupTab('gacha'));
+
   // Multiplayer Mode Selectors & Custom Player Names
   document.getElementById('mp-select-solo').addEventListener('click', () => setGameMode('SOLO'));
   document.getElementById('mp-select-local2p').addEventListener('click', () => setGameMode('LOCAL_2P'));
@@ -5435,11 +5400,27 @@ function switchSetupTab(tab) {
     document.body.removeChild(temp);
   });
 
-  // Competition Level Strip
+  // Competition Level Strip (Tap or Slide Across)
   const compStrip = document.getElementById('comp-seg-strip');
-  compStrip.querySelectorAll('.comp-seg-btn').forEach(btn => {
-    btn.addEventListener('click', () => { activeCompLevel = Number(btn.dataset.lvl); renderCompLevelUI(); });
+  let isSlidingComp = false;
+  const pickCompFromX = (clientX) => {
+    const rect = compStrip.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(0.999, (clientX - rect.left) / rect.width));
+    const lvl = Math.floor(ratio * 5) + 1;
+    if (lvl !== activeCompLevel) {
+      activeCompLevel = lvl;
+      renderCompLevelUI();
+    }
+  };
+  compStrip.addEventListener('pointerdown', (e) => {
+    isSlidingComp = true;
+    compStrip.setPointerCapture?.(e.pointerId);
+    pickCompFromX(e.clientX);
   });
+  compStrip.addEventListener('pointermove', (e) => { if (isSlidingComp) pickCompFromX(e.clientX); });
+  const stopSlideComp = () => { isSlidingComp = false; };
+  compStrip.addEventListener('pointerup', stopSlideComp);
+  compStrip.addEventListener('pointercancel', stopSlideComp);
 
   document.getElementById('btn-toggle-all98').addEventListener('click', (e) => {
     showAll98Roster = !showAll98Roster;
@@ -5494,10 +5475,6 @@ function switchSetupTab(tab) {
     document.getElementById('results-modal').classList.add('hidden');
     setupRaceScene();
   });
-
-  document.getElementById('btn-res-replay').addEventListener('click', triggerPhotoFinishReplay);
-  document.getElementById('btn-res-setup').addEventListener('click', () => { document.getElementById('results-modal').classList.add('hidden'); document.getElementById('setup-modal').classList.remove('hidden'); });
-  document.getElementById('btn-res-rematch').addEventListener('click', () => { document.getElementById('results-modal').classList.add('hidden'); setupRaceScene(); });
 
   // Multi-touch safe Sprint Buttons (Solo + Local 2P Dual Deck)
   function bindSprintBtn(el, side, pNum = 1) {
